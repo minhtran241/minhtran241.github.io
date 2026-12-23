@@ -31,7 +31,7 @@ export const profiles = [
 /** Public pages of coauthors and mentors, linked wherever their name appears. */
 export const people: Record<string, string> = {
   'Dat Nguyen': 'https://www.linkedin.com/in/imtiendat0311/',
-  'Quoc Ho': 'https://orcid.org/0009-0004-5825-1977',
+  'Quoc Ho': 'https://www.linkedin.com/in/quocleoho/',
   'Rahat Ibn Rafiq': 'https://www.gvsu.edu/computing/rafiq-rahat-ibn-158',
   'Xiang Cao': 'https://www.gvsu.edu/computing/cao-xiang-72',
   'Denton Bobeldyk': 'https://www.gvsu.edu/computing/bobeldyk-denton-149',

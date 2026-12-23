@@ -1,0 +1,360 @@
+import type { ReactNode } from 'react';
+import { A } from '@/components/link';
+
+export const site = {
+  url: 'https://tranmq.vercel.app',
+  name: 'Minh Tran',
+  title: 'Minh Tran, AI engineer and machine learning researcher',
+  description:
+    'Minh Tran (Trần Quang Minh) is an AI engineer at VinSmart Future in Hanoi. Research on LLM agents, model compression, computer vision and edge computing.',
+  location: 'Hanoi, Vietnam',
+  cv: '/minh-tran-cv.pdf',
+};
+
+/** Set CONTACT_EMAIL to show an address. Without it, email links are left out. */
+export const contactEmail = process.env.CONTACT_EMAIL;
+
+const linkedin = 'https://www.linkedin.com/in/tranmiq';
+
+export const contactHref = contactEmail ? `mailto:${contactEmail}` : linkedin;
+
+export const profiles = [
+  {
+    label: 'Google Scholar',
+    href: 'https://scholar.google.com/citations?user=EiLVS6UAAAAJ',
+  },
+  { label: 'GitHub', href: 'https://github.com/minhtran241' },
+  { label: 'LinkedIn', href: linkedin },
+  { label: 'ORCID', href: 'https://orcid.org/0009-0008-9607-0834' },
+];
+
+/** Public pages of coauthors and mentors, linked wherever their name appears. */
+export const people: Record<string, string> = {
+  'Dat Nguyen': 'https://www.linkedin.com/in/imtiendat0311/',
+  'Quoc Ho': 'https://orcid.org/0009-0004-5825-1977',
+  'Rahat Ibn Rafiq': 'https://rahatibnrafiq.github.io/',
+  'Xiang Cao': 'https://www.gvsu.edu/computing/cao-xiang-72',
+  'Denton Bobeldyk': 'https://www.gvsu.edu/computing/bobeldyk-denton-149',
+  'Jonathan P. Leidig': 'https://www.gvsu.edu/computing/leidig-jonathan-153',
+  'Zach DeBruine': 'https://www.gvsu.edu/computing/debruine-zachary-35',
+  'Jonathan Engelsma': 'https://www.gvsu.edu/computing/engelsma-jonathan-190',
+};
+
+export type Publication = {
+  id: string;
+  title: string;
+  authors: string[];
+  /** The result in one or two sentences, with its number. */
+  finding?: string;
+  venue: string;
+  venueHref?: string;
+  date: string;
+  /** Most important first: the title opens the first one. */
+  links: { label: string; href: string }[];
+  bibtex: string;
+};
+
+/** Newest first. */
+export const publications: Publication[] = [
+  {
+    id: 'coral',
+    title:
+      'Robust In-Situ Coral Image Classification with a DINOv3 Hybrid Vision Architecture',
+    authors: [
+      'Dat Nguyen',
+      'Minh Tran',
+      'Denton Bobeldyk',
+      'Jonathan P. Leidig',
+    ],
+    finding:
+      'Training only a 23M-parameter head on two frozen encoders reaches 91.0% accuracy on 27 species, up from 82.1% for our earlier model. Training and test images come from different videos.',
+    venue: 'IEEE OCEANS 2026',
+    venueHref: 'https://monterey26.oceansconference.org/',
+    date: 'Sep 2026',
+    links: [
+      { label: 'Code', href: 'https://github.com/imtiendat0311/coral-dinov3' },
+      {
+        label: 'Model',
+        href: 'https://huggingface.co/imtiendat0311/coral-dinov3-vit-convnext',
+      },
+    ],
+    bibtex: `@inproceedings{nguyen2026coral,
+  title     = {Robust In-Situ Coral Image Classification with a {DINOv3} Hybrid Vision Architecture},
+  author    = {Nguyen, Dat and Tran, Minh and Bobeldyk, Denton and Leidig, Jonathan P.},
+  booktitle = {Proc. IEEE OCEANS 2026},
+  address   = {Monterey, CA, USA},
+  year      = {2026}
+}`,
+  },
+  {
+    id: 'compression',
+    title:
+      'Efficient Layout-Aware Document Understanding for Educational Transcripts via Systematic Model Compression',
+    authors: ['Minh Tran', 'Quoc Ho', 'Rahat Ibn Rafiq'],
+    finding:
+      'Pretrained initialization, not distillation, is what makes the smaller model work: without it, F1 drops from 0.95 to 0.33 even with a teacher. INT8 then cuts memory by 43.6% and keeps 99.9% of F1.',
+    venue: 'ACM MLCI 2026',
+    venueHref: 'https://www.icmlci.com/index.html',
+    date: 'Apr 2026',
+    links: [
+      { label: 'Paper', href: 'https://doi.org/10.1145/3815970.3815979' },
+    ],
+    bibtex: `@inproceedings{tran2026compression,
+  title     = {Efficient Layout-Aware Document Understanding for Educational Transcripts via Systematic Model Compression},
+  author    = {Tran, Minh and Ho, Quoc and Ibn Rafiq, Rahat},
+  booktitle = {Proc. 2026 International Conference on Machine Learning and Computational Intelligence (MLCI)},
+  publisher = {ACM},
+  pages     = {79--84},
+  year      = {2026},
+  doi       = {10.1145/3815970.3815979}
+}`,
+  },
+  {
+    id: 'allocation',
+    title: 'Data Allocation for Performance Improvement in Edge Computing',
+    authors: ['Minh Tran', 'Xiang Cao'],
+    finding:
+      'Placing each data item on the server that minimizes its users’ total latency cuts that latency by 13–20% on a Raspberry Pi testbed and by about 20% in larger simulations.',
+    venue: 'IEEE SoutheastCon 2026',
+    venueHref: 'https://ieeexplore.ieee.org/xpl/conhome/11475917/proceeding',
+    date: 'Mar 2026',
+    links: [
+      {
+        label: 'Paper',
+        href: 'https://doi.org/10.1109/SoutheastCon63549.2026.11476452',
+      },
+      {
+        label: 'Code',
+        href: 'https://github.com/minhtran241/edge-data-placement',
+      },
+    ],
+    bibtex: `@inproceedings{tran2026allocation,
+  title     = {Data Allocation for Performance Improvement in Edge Computing},
+  author    = {Tran, Minh and Cao, Xiang},
+  booktitle = {Proc. IEEE SoutheastCon 2026},
+  address   = {Huntsville, AL, USA},
+  pages     = {1--6},
+  year      = {2026},
+  doi       = {10.1109/SoutheastCon63549.2026.11476452}
+}`,
+  },
+  {
+    id: 'prototype',
+    title: 'A Distributed Edge Computing Prototype Using Raspberry PIs',
+    authors: ['Minh Tran', 'Xiang Cao'],
+    finding:
+      'Splitting OCR, sequence alignment and sentiment analysis across three edge servers cuts finishing time to 33–35% of what one server needs.',
+    venue: 'IEEE AIIoT 2025',
+    venueHref: 'https://worldaiiotcongress.org/2025/',
+    date: 'May 2025',
+    links: [
+      {
+        label: 'Paper',
+        href: 'https://doi.org/10.1109/AIIoT65859.2025.11105362',
+      },
+      {
+        label: 'PDF',
+        href: 'https://www.researchgate.net/publication/394657478_A_Distributed_Edge_Computing_Prototype_Using_Raspberry_PIs',
+      },
+      {
+        label: 'Code',
+        href: 'https://github.com/minhtran241/edge-computing-models',
+      },
+    ],
+    bibtex: `@inproceedings{tran2025prototype,
+  title     = {A Distributed Edge Computing Prototype Using Raspberry {PIs}},
+  author    = {Tran, Minh and Cao, Xiang},
+  booktitle = {Proc. 2025 IEEE World AI IoT Congress (AIIoT)},
+  address   = {Seattle, WA, USA},
+  pages     = {662--668},
+  year      = {2025},
+  doi       = {10.1109/AIIoT65859.2025.11105362}
+}`,
+  },
+];
+
+export const vinSmart = 'https://www.linkedin.com/company/vinsmart-future/';
+
+/** Public product page of the coding agent. */
+export const vitaCode = 'https://suite.vita.day/code';
+
+export const experience: {
+  title: string;
+  org: string;
+  href: string;
+  dates: string;
+  /** `flow` lists the stages when the work is a pipeline. */
+  work: { name: string; flow?: string[]; text: ReactNode }[];
+}[] = [
+  {
+    title: 'AI Engineer',
+    org: 'VinSmart Future, Vingroup',
+    href: vinSmart,
+    dates: 'Jan 2026 – now',
+    work: [
+      {
+        name: 'Command safety',
+        flow: [
+          'Command',
+          'Syntax tree',
+          'Harm check',
+          'Intent check',
+          'Decision',
+        ],
+        text: (
+          <>
+            Lead this work on <A href={vitaCode}>Vita Code</A>, Vingroup’s
+            coding agent for the terminal and VS Code, and supervise one intern.
+            It decides which Bash and PowerShell commands the agent may run
+            without asking. The syntax tree settles clear cases with no model
+            call, each later step sees only what the one before couldn’t clear,
+            and a refusal names the rule broken. It fails closed.
+          </>
+        ),
+      },
+      {
+        name: 'RAG ingestion',
+        flow: [
+          'Page',
+          'Pick a parser',
+          'Parallel review',
+          'Fix',
+          'Recheck',
+          'Markdown',
+        ],
+        text: 'Designed an agentic pipeline that turns PDF, Office, HTML and scanned files into Markdown for retrieval. A vision model picks the parser for each PDF page, and separate reviewers check tables, missing text, noise and layout against the page image. Past objections are passed on as claims to verify, not facts, so a false alarm can be dropped.',
+      },
+      {
+        name: 'Agent evaluation',
+        text: 'Compared five agent harnesses on SWE-bench Verified with the model held fixed, using exact McNemar tests on the same tasks. Reran infrastructure failures without looking at the score, kept model failures, and read traces to separate wrong fixes from runs that stopped early. Also ran Terminal-Bench and DeepSWE.',
+      },
+      {
+        name: 'Subagents',
+        text: 'Developed parallel and background agents that can message each other. A child never gets more permission than its parent, and its report comes back as data, not instructions. Every write rechecks the file under a lock, so two agents can’t silently overwrite each other.',
+      },
+      {
+        name: 'Loop guard',
+        flow: [
+          'Repeated failure',
+          'Judge model',
+          'One redirect',
+          'Hand over to the user',
+        ],
+        text: (
+          <>
+            Adapted from{' '}
+            <A href="https://arxiv.org/abs/2610.22732">TokenEconomizer</A>.
+            Failures are grouped by error signature, so changing the input can’t
+            hide a loop. That check is free, and the judge model reads the
+            recent actions only when failures repeat.
+          </>
+        ),
+      },
+      {
+        name: 'Tools and memory',
+        text: 'Built an MCP server that runs agent-written code in short-lived KVM microVMs, behind a kernel boundary. Designed a long-term memory on Qdrant that only adds and links facts, so a contradiction shows up instead of being overwritten.',
+      },
+    ],
+  },
+  {
+    title: 'AI Engineer, part-time',
+    org: 'Blue Nucleus, GVSU Applied Computing Institute',
+    href: 'https://www.gvsu.edu/bluenucleus/',
+    dates: 'Mar – Dec 2024',
+    work: [
+      {
+        name: 'LLM summarization service',
+        text: (
+          <>
+            Designed and built a containerized Flask microservice for{' '}
+            <A href="https://elireview.com/">Eli Review</A>. It consumes jobs
+            from AWS SQS, reads the matching peer reviews from MySQL, and uses a
+            Cohere LLM to return either a prose summary or a list of recurring
+            themes.
+          </>
+        ),
+      },
+      {
+        name: 'iOS release automation',
+        text: 'Replaced manual releases of the Laker Mobile app with a Fastlane pipeline covering code signing, certificates, secrets and TestFlight, and documented it for later student teams.',
+      },
+    ],
+  },
+  {
+    title: 'IT Services Technician, part-time',
+    org: 'GVSU Information Technology',
+    href: 'https://www.gvsu.edu/it/',
+    dates: 'Jan 2022 – Apr 2024',
+    work: [
+      {
+        name: 'Campus support',
+        text: 'Diagnosed hardware, software and network faults for faculty, staff and students on Windows, macOS and Linux, and wrote procedures for the internal knowledge base.',
+      },
+    ],
+  },
+];
+
+/** Newest first. */
+export const education = [
+  {
+    school: 'Grand Valley State University',
+    href: 'https://www.gvsu.edu',
+    degree: 'B.S. Computer Science, minor in Mathematics',
+    dates: 'Aug 2021 – Dec 2025',
+    place: 'Allendale, MI, USA',
+    result: 'Summa cum laude, GPA 3.959 / 4.00',
+  },
+];
+
+export const honors = [
+  {
+    title: 'Undergraduate Research Scholar',
+    detail: 'Grand Valley State University, noted on the official transcript',
+    date: '2025',
+  },
+  {
+    title: 'Dean’s List',
+    detail: 'Every semester at Grand Valley State University',
+    date: '2021 – 2025',
+  },
+  {
+    title: 'International Merit Award and GVSU International Scholarship',
+    detail: 'Merit scholarships, Grand Valley State University',
+    date: '2021 – 2025',
+  },
+  {
+    title: 'Second and Third Prize, District Physics Competition',
+    detail: 'Trần Phú – Hoàn Kiếm High School, Hanoi',
+    date: '2018 – 2021',
+  },
+];
+
+export const projects = [
+  {
+    title: 'MindMeter AI',
+    href: 'https://mindmeter.ai',
+    detail:
+      'Spoken exams run by an LLM agent. It asks questions from the instructor’s rubric, transcribes the spoken answers and scores them against that rubric. I built the FastAPI backend and the agent.',
+    date: '2025',
+  },
+  {
+    title: 'ISATS carbon credit verification',
+    href: 'https://tinchicarbon.com/',
+    detail:
+      'Technical lead for a platform that calculates and verifies greenhouse gas emissions using IPCC AR6 methods.',
+    date: '2025',
+  },
+  {
+    title: 'Thien Khoi real estate data',
+    href: 'https://thienkhoi.com/',
+    detail:
+      'Database tuning and reporting for more than 10,000 agents across Vietnam, plus a listings API for partners.',
+    date: '2023',
+  },
+  {
+    title: 'Pama Media website',
+    href: 'https://pama.com.vn',
+    detail: 'Multilingual marketing site on Next.js, Strapi and GraphQL.',
+    date: '2023',
+  },
+];

@@ -1,313 +1,172 @@
-@import 'tailwindcss';
-@import 'tw-animate-css';
+@import "tailwindcss";
 
-/* Theme configuration - converted from tailwind.config.js */
 @theme {
-  /* Custom breakpoints */
-  --breakpoint-xs: 475px;
-  --breakpoint-sm: 640px;
-  --breakpoint-md: 768px;
-  --breakpoint-lg: 1024px;
-  --breakpoint-xl: 1280px;
-  --breakpoint-2xl: 1536px;
-
-  /* Custom fonts */
-  --font-family-mazzardl: var(--font-mazzardl);
-  --font-family-mazzardh: var(--font-mazzardh);
-  --font-family-mazzardm: var(--font-mazzardm);
-
-  /* Custom keyframes */
-  --animate-scroll: scroll 20s linear infinite;
-  --animate-scroll-reverse: scroll-reverse 20s linear infinite;
-  --animate-accordion-down: accordion-down 0.2s ease-out;
-  --animate-accordion-up: accordion-up 0.2s ease-out;
-  --animate-infinite-slider: scroll 20s linear infinite;
-  --animate-infinite-slider-reverse: scroll-reverse 20s linear infinite;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --color-accent: #ff7a5c;
+  --color-on-accent: #1d1011;
+  --color-paper: light-dark(#ffffff, #171112);
+  --color-ink: light-dark(#1d1011, #f6eeec);
+  --color-soft: light-dark(#66575a, #b5a5a5);
+  --color-rule: light-dark(#e4dcdb, #3b2f30);
 }
 
-/* Keyframes definitions */
-@keyframes scroll {
-  0% {
-    transform: translateX(0);
+@layer base {
+  details {
+    interpolate-size: allow-keywords;
   }
-  100% {
-    transform: translateX(-100%);
+  details::details-content {
+    block-size: 0;
+    overflow-y: clip;
   }
-}
-
-@keyframes scroll-reverse {
-  0% {
-    transform: translateX(-100%);
+  /* Only a click animates. A link into a fold needs the full height at once. */
+  details:has(> summary:focus)::details-content {
+    transition:
+      block-size 280ms ease,
+      content-visibility 280ms allow-discrete;
   }
-  100% {
-    transform: translateX(0);
+  details[open]::details-content {
+    block-size: auto;
   }
-}
-
-@keyframes gradientMove {
-  0% {
-    background-position: 0% 50%;
+  html {
+    color-scheme: light dark;
+    scroll-padding-top: 1.5rem;
   }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-@keyframes accordion-down {
-  from {
-    height: 0;
-  }
-  to {
-    height: var(--radix-accordion-content-height);
-  }
-}
-
-@keyframes accordion-up {
-  from {
-    height: var(--radix-accordion-content-height);
-  }
-  to {
-    height: 0;
-  }
-}
-
-/* Container configuration */
-@layer components {
-  .container {
-    width: 100%;
-    margin-left: auto;
-    margin-right: auto;
-    padding-left: 1rem;
-    padding-right: 1rem;
-  }
-
-  @media (min-width: 640px) {
-    .container {
-      max-width: 100%;
-    }
-  }
-
-  @media (min-width: 768px) {
-    .container {
-      max-width: 100%;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .container {
-      max-width: 1024px;
-    }
-  }
-
-  @media (min-width: 1280px) {
-    .container {
-      max-width: 1280px;
-    }
-  }
-}
-
-/* Custom utilities */
-@layer utilities {
-  /* No scrollbar utility */
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-
-  .no-scrollbar {
-    -ms-overflow-style: none; /* IE and Edge */
-    scrollbar-width: none; /* Firefox */
-  }
-
-  /* Thin scrollbar utility */
-  .scroll-thin {
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(
-        in oklch,
-        var(--color-base-content) 25%,
-        transparent
-      )
-      transparent;
-  }
-
-  .scroll-thin::-webkit-scrollbar {
-    width: 5px;
-  }
-
-  .scroll-thin::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  .scroll-thin::-webkit-scrollbar-thumb {
-    background: color-mix(in oklch, var(--color-base-content) 25%, transparent);
-    border-radius: 9999px;
-  }
-
-  .scroll-thin:hover::-webkit-scrollbar-thumb {
-    background: color-mix(in oklch, var(--color-base-content) 40%, transparent);
-  }
-
-  /* Focus visible utilities for better keyboard navigation */
-  .focus-visible-ring {
-    @apply focus-visible:ring-primary focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none;
-  }
-
-  /* Smooth transitions */
-  .transition-smooth {
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  /* Reduce motion for users who prefer it */
   @media (prefers-reduced-motion: reduce) {
     *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+    ::details-content {
+      /* biome-ignore lint/complexity/noImportantStyles: must win over every transition */
+      transition: none !important;
     }
   }
-
-  /* Animation utilities */
-  .animate-accordion-down {
-    animation: accordion-down 0.2s ease-out;
-  }
-
-  .animate-accordion-up {
-    animation: accordion-up 0.2s ease-out;
-  }
-
-  .animate-infinite-slider {
-    animation: scroll 20s linear infinite;
-  }
-
-  .animate-infinite-slider-reverse {
-    animation: scroll-reverse 20s linear infinite;
-  }
-
-  .animate-gradient-move {
-    animation: gradientMove 3s ease infinite;
-  }
-}
-
-/* Typography plugin overrides - disabling default styles */
-@layer components {
-  /* Disable typography plugin default styles */
-  .prose code::before,
-  .prose code::after,
-  .prose blockquote p:first-of-type::before,
-  .prose blockquote p:last-of-type::after {
-    content: none;
-  }
-
-  .prose pre,
-  .prose code,
-  .prose pre code {
-    background-color: transparent;
-    padding: 0;
-    border-radius: 0;
-    font-weight: inherit;
-    color: inherit;
-    font-size: inherit;
-    font-family: inherit;
-  }
-}
-
-/* Custom cursor styles */
-.custom-cursor {
-  position: fixed;
-  width: 15px;
-  height: 15px;
-  background-color: black;
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-/* Dark mode configuration */
-/* @media (prefers-color-scheme: dark) {
-    :root {
-        color-scheme: dark;
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
     }
-} */
-
-/* Plugin imports - Note: These may need to be updated for v4 compatibility */
-@plugin 'daisyui' {
-  themes:
-    gvsu --default,
-    light,
-    dark --prefersdark,
-    winter,
-    night,
-    lofi,
-    corporate;
-  root: ':root';
-  prefix: '';
-  logs: true;
+  }
+  body {
+    --line: light-dark(#e4532f, #ff7a5c);
+    --on-line: var(--color-on-accent);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    overflow-wrap: break-word;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
 }
 
-/* GVSU Custom Theme */
-@plugin 'daisyui/theme' {
-  name: 'gvsu';
-  default: true;
-  prefersdark: false;
-  color-scheme: light;
-
-  /* Base colors - using GVSU White and tints */
-  --color-base-100: oklch(100% 0 0); /* White #FFFFFF */
-  --color-base-200: oklch(98% 0.005 240); /* Very light tint */
-  --color-base-300: oklch(95% 0.01 240); /* Light tint */
-  --color-base-content: oklch(0% 0 0); /* Black #000000 */
-
-  /* Primary - GVSU Blue */
-  --color-primary: oklch(35% 0.175 264); /* GVSU Blue #0032A0 */
-  --color-primary-content: oklch(100% 0 0); /* White for contrast */
-
-  /* Secondary - Midnight */
-  --color-secondary: oklch(25% 0.08 280); /* Midnight #13155C */
-  --color-secondary-content: oklch(100% 0 0); /* White for contrast */
-
-  /* Accent - Link Blue */
-  --color-accent: oklch(78% 0.14 210); /* Link Blue #0ECBF0 */
-  --color-accent-content: oklch(0% 0 0); /* Black for contrast */
-
-  /* Neutral - Midnight */
-  --color-neutral: oklch(25% 0.08 280); /* Midnight #13155C */
-  --color-neutral-content: oklch(100% 0 0); /* White for contrast */
-
-  /* Info - Link Blue (alternative use) */
-  --color-info: oklch(78% 0.14 210); /* Link Blue #0ECBF0 */
-  --color-info-content: oklch(0% 0 0); /* Black for contrast */
-
-  /* Success - Big Lake */
-  --color-success: oklch(78% 0.12 190); /* Big Lake #3DD1CC */
-  --color-success-content: oklch(0% 0 0); /* Black for contrast */
-
-  /* Warning - Archway Tan */
-  --color-warning: oklch(82% 0.06 70); /* Archway #DEC197 */
-  --color-warning-content: oklch(0% 0 0); /* Black for contrast */
-
-  /* Error - Carillon Brick */
-  --color-error: oklch(55% 0.1 40); /* Carillon Brick #BA6F4C */
-  --color-error-content: oklch(100% 0 0); /* White for contrast */
-
-  /* Border radius */
-  --radius-selector: 3.625px;
-  --radius-field: 3.625px;
-  --radius-box: 3.625px;
-
-  /* Base sizes */
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
-
-  /* Border size */
-  --border: 1px;
-
-  /* Effects */
-  --depth: 1;
-  --noise: 0;
+/* The underline is a background, so it can sweep up into a fill on hover. */
+@utility link {
+  background:
+    linear-gradient(var(--line), var(--line)) 0 100% / 100% 0 no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 100% / 100% 2px no-repeat;
+  padding-bottom: 0.1em;
+  box-decoration-break: clone;
+  transition:
+    background-size 200ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    color 120ms;
+  &:hover {
+    background-size:
+      100% 100%,
+      100% 2px;
+    color: var(--on-line);
+  }
 }
 
-@plugin 'tailwind-scrollbar';
-@plugin '@tailwindcss/typography';
+/* The orange bands at the top and bottom, where links switch to ink. */
+@utility field {
+  --line: var(--color-on-accent);
+  --on-line: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+@utility narrow {
+  font-stretch: 88%;
+}
+
+@utility rise {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+}
+
+/* Sections settle into place as they scroll in, where the browser supports it. */
+@utility reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(100%, 16rem);
+    }
+  }
+}
+
+/* Arrows draw themselves as the pipeline scrolls into view. */
+@utility draw {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 14%;
+    }
+  }
+}
+
+@keyframes draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+/* No fade: hidden text would delay the largest paint. */
+@keyframes rise {
+  from {
+    translate: 0 1.25rem;
+  }
+}
+
+/* Marks the paper a news link jumped to. */
+@utility landed {
+  &:target h3 {
+    animation: landed 2.4s ease-out;
+  }
+}
+
+@keyframes landed {
+  from {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+}
+
+@keyframes settle {
+  from {
+    translate: 0 4rem;
+  }
+}
+
+@utility gutter {
+  padding-inline: max(1.25rem, calc((100% - 76rem) / 2));
+}
+
+@media print {
+  html {
+    color-scheme: light;
+  }
+}

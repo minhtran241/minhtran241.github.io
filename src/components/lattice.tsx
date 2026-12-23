@@ -1,0 +1,181 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+
+const gap = 30;
+const reach = 150;
+/** Milliseconds without a pointer before the grid comes to rest. */
+const rest = 5000;
+
+type Point = {
+  homeX: number;
+  homeY: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+};
+
+/** An ordered grid of points. The pointer disturbs it and it springs back. */
+export function Lattice({ className }: { className?: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    const context = canvas?.getContext('2d');
+    if (!canvas || !context) return;
+
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const pointer = { x: -9999, y: -9999 };
+    let points: Point[] = [];
+    let columns = 0;
+    let width = 0;
+    let height = 0;
+    let frame = 0;
+    let visible = false;
+    let last = 0;
+    let clock = 0;
+    let woken = 0;
+
+    const build = () => {
+      const box = canvas.getBoundingClientRect();
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      width = box.width;
+      height = box.height;
+      canvas.width = width * ratio;
+      canvas.height = height * ratio;
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const { color } = getComputedStyle(canvas);
+      context.fillStyle = color;
+      context.strokeStyle = color;
+      columns = Math.ceil(width / gap) + 1;
+      const rows = Math.ceil(height / gap) + 1;
+      points = Array.from({ length: columns * rows }, (_, i) => {
+        const x = (i % columns) * gap;
+        const y = (Math.floor(i / columns) + 0.5) * gap;
+        return { homeX: x, homeY: y, x, y, vx: 0, vy: 0 };
+      });
+      // Resizing clears a canvas, so it is redrawn even while off screen.
+      draw(clock);
+    };
+
+    const draw = (time: number) => {
+      context.clearRect(0, 0, width, height);
+
+      for (const p of points) {
+        const dx = p.x - pointer.x;
+        const dy = p.y - pointer.y;
+        const distance = Math.hypot(dx, dy) || 1;
+        const push = distance < reach ? (1 - distance / reach) * 2.6 : 0;
+        p.vx = (p.vx + (dx / distance) * push + (p.homeX - p.x) * 0.045) * 0.86;
+        p.vy = (p.vy + (dy / distance) * push + (p.homeY - p.y) * 0.045) * 0.86;
+        p.x += p.vx;
+        p.y += p.vy;
+      }
+
+      // Links appear only where the grid is strained.
+      for (const [i, p] of points.entries()) {
+        const strain = Math.min(
+          1,
+          Math.hypot(p.x - p.homeX, p.y - p.homeY) / 26,
+        );
+        const wave =
+          (Math.sin(p.homeX * 0.012 + p.homeY * 0.017 - time * 0.9) + 1) / 2;
+        if (strain > 0.06) {
+          context.globalAlpha = strain * 0.45;
+          context.beginPath();
+          const right = (i + 1) % columns ? points[i + 1] : undefined;
+          const below = points[i + columns];
+          for (const q of [right, below]) {
+            if (!q) continue;
+            context.moveTo(p.x, p.y);
+            context.lineTo(q.x, q.y);
+          }
+          context.stroke();
+        }
+        context.globalAlpha = Math.min(1, 0.22 + wave ** 3 * 0.6 + strain);
+        context.beginPath();
+        context.arc(
+          p.x,
+          p.y,
+          1.1 + wave ** 3 * 1.1 + strain * 1.4,
+          0,
+          Math.PI * 2,
+        );
+        context.fill();
+      }
+      context.globalAlpha = 1;
+    };
+
+    const tick = (now: number) => {
+      const left = rest - (now - woken);
+      if (left <= 0) {
+        frame = 0;
+        return;
+      }
+      frame = requestAnimationFrame(tick);
+      // Hold 120 Hz screens to about 60, or the springs run twice as fast.
+      if (now - last < 12) return;
+      // The wave slows down over its last second instead of stopping dead.
+      clock += (Math.min(now - last, 50) / 1000) * Math.min(1, left / 1000);
+      last = now;
+      draw(clock);
+    };
+
+    const wake = () => {
+      woken = performance.now();
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      if (still.matches) {
+        build();
+      } else if (visible) {
+        wake();
+      }
+    };
+
+    const move = (event: PointerEvent) => {
+      if (still.matches || event.pointerType === 'touch') return;
+      const box = canvas.getBoundingClientRect();
+      pointer.x = event.clientX - box.left + 0.5;
+      pointer.y = event.clientY - box.top + 0.5;
+      if (visible) wake();
+    };
+
+    const leave = () => {
+      pointer.x = -9999;
+    };
+
+    const seen = new IntersectionObserver((entries) => {
+      visible = entries.at(-1)?.isIntersecting ?? false;
+      update();
+    });
+    const resized = new ResizeObserver(() => {
+      build();
+      update();
+    });
+    seen.observe(canvas);
+    resized.observe(canvas);
+    still.addEventListener('change', update);
+    window.addEventListener('pointermove', move, { passive: true });
+    document.documentElement.addEventListener('pointerleave', leave);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      seen.disconnect();
+      resized.disconnect();
+      still.removeEventListener('change', update);
+      window.removeEventListener('pointermove', move);
+      document.documentElement.removeEventListener('pointerleave', leave);
+    };
+  }, []);
+
+  return (
+    <div aria-hidden="true" className={className}>
+      <canvas ref={ref} className="size-full" />
+    </div>
+  );
+}

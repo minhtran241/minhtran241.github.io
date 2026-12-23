@@ -1,0 +1,256 @@
+import Image from 'next/image';
+import { Flow } from '@/components/flow';
+import { Fold } from '@/components/fold';
+import { Lattice } from '@/components/lattice';
+import { A } from '@/components/link';
+import { News } from '@/components/news';
+import { Publication } from '@/components/publication';
+import { Entry, Section } from '@/components/section';
+import portrait from '@/content/portrait.jpg';
+import {
+  contactEmail,
+  contactHref,
+  education,
+  experience,
+  honors,
+  profiles,
+  projects,
+  publications,
+  site,
+  vinSmart,
+} from '@/content/site';
+
+const sections = [
+  'News',
+  'Research',
+  'Experience',
+  'Education',
+  'Honors',
+  'Projects',
+];
+
+const links = contactEmail
+  ? [{ label: 'Email', href: contactHref }, ...profiles]
+  : profiles;
+
+const person = {
+  '@type': 'Person',
+  name: site.name,
+  alternateName: 'Trần Quang Minh',
+  url: site.url,
+  image: new URL(portrait.src, site.url).href,
+  description: site.description,
+  jobTitle: 'AI Engineer',
+  worksFor: { '@type': 'Organization', name: 'VinSmart Future' },
+  alumniOf: education.map((e) => ({
+    '@type': 'CollegeOrUniversity',
+    name: e.school,
+    url: e.href,
+  })),
+  knowsAbout: [
+    'LLM agents',
+    'Model compression',
+    'Computer vision',
+    'Retrieval-augmented generation',
+    'Edge computing',
+  ],
+  sameAs: profiles.map((p) => p.href),
+};
+
+const profile = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  mainEntity: person,
+  hasPart: publications.map((paper) => ({
+    '@type': 'ScholarlyArticle',
+    headline: paper.title,
+    author: paper.authors.map((name) => ({ '@type': 'Person', name })),
+    datePublished: paper.date.slice(-4),
+    isPartOf: { '@type': 'PublicationIssue', name: paper.venue },
+    url: paper.links[0]?.href,
+  })),
+};
+
+export default function Home() {
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: static, first-party JSON
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(profile).replace(/</g, '\\u003c'),
+        }}
+      />
+      <a
+        href="#content"
+        className="sr-only z-10 bg-ink px-4 py-2 text-paper focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      >
+        Skip to content
+      </a>
+
+      <header className="field flex flex-col pt-5 md:min-h-[min(46rem,88svh)]">
+        <div className="gutter flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+          <p className="flex items-center gap-3.5 text-xl font-bold">
+            <Image
+              src={portrait}
+              alt={`Portrait of ${site.name}`}
+              preload
+              sizes="6rem"
+              className="size-20 rounded-full md:size-24"
+            />
+            {site.name}
+          </p>
+          <nav
+            aria-label="Sections"
+            className="grid grid-cols-3 gap-x-6 sm:flex sm:flex-wrap sm:gap-x-7"
+          >
+            {sections.map((title) => (
+              <a
+                key={title}
+                href={`#${title.toLowerCase()}`}
+                className="py-1.5 font-medium underline-offset-4 hover:underline"
+              >
+                {title}
+              </a>
+            ))}
+          </nav>
+        </div>
+        <div className="gutter relative flex grow flex-col justify-center overflow-clip pt-12 pb-10 md:py-16">
+          <Lattice className="pointer-events-none absolute inset-y-0 right-0 w-1/3 mask-[linear-gradient(to_left,black,transparent)] md:w-1/2" />
+          <h1 className="rise narrow relative max-w-[30ch] text-[clamp(2.375rem,5.2vw,4.5rem)] leading-[1.03] font-bold tracking-[-0.015em] [animation-delay:90ms]">
+            I study whether machine learning holds up outside the benchmark.
+          </h1>
+          <p className="rise relative mt-6 max-w-[60ch] text-lg leading-normal [animation-delay:180ms]">
+            At <A href={vinSmart}>VinSmart Future</A> in Hanoi I work on coding
+            agents: what they may run, how they share work, when they are stuck,
+            and how to measure them fairly. My papers cover model compression,
+            computer vision and edge computing.
+          </p>
+          <ul className="rise relative mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 font-medium [animation-delay:270ms]">
+            <li>
+              <A
+                href={site.cv}
+                className="inline-block bg-on-accent px-6 py-3 font-semibold text-white transition-transform hover:-translate-y-0.5"
+              >
+                CV (PDF)
+              </A>
+            </li>
+            {links.map((link) => (
+              <li key={link.label} className="py-2">
+                <A href={link.href} className="link">
+                  {link.label}
+                </A>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </header>
+
+      <main id="content" tabIndex={-1} className="outline-none">
+        <Section title="News">
+          <News />
+        </Section>
+
+        <Section title="Research">
+          <Fold
+            limit={8}
+            noun="papers"
+            items={publications.map((paper) => (
+              <Publication key={paper.id} paper={paper} />
+            ))}
+          />
+        </Section>
+
+        <Section title="Experience">
+          <Fold
+            limit={5}
+            noun="roles"
+            items={experience.map((role) => (
+              <Entry
+                key={`${role.org} ${role.dates}`}
+                title={role.title}
+                org={role.org}
+                orgHref={role.href}
+                date={role.dates}
+              >
+                <Fold
+                  limit={6}
+                  noun="work"
+                  className="grid gap-5 pt-3 pb-1"
+                  items={role.work.map((item) => (
+                    <li
+                      key={item.name}
+                      className="grid gap-x-4 lg:grid-cols-[11rem_minmax(0,1fr)]"
+                    >
+                      <p className="font-semibold">{item.name}</p>
+                      <div className="max-w-[66ch]">
+                        {item.flow && <Flow steps={item.flow} />}
+                        <p>{item.text}</p>
+                      </div>
+                    </li>
+                  ))}
+                />
+              </Entry>
+            ))}
+          />
+        </Section>
+
+        <Section title="Education">
+          <Fold
+            limit={5}
+            noun="degrees"
+            items={education.map((e) => (
+              <Entry
+                key={`${e.school} ${e.dates}`}
+                title={e.degree}
+                org={`${e.school}, ${e.place}`}
+                orgHref={e.href}
+                date={e.dates}
+              >
+                {e.result}
+              </Entry>
+            ))}
+          />
+        </Section>
+
+        <Section title="Honors">
+          <Fold
+            limit={6}
+            noun="honors"
+            items={honors.map((h) => (
+              <Entry
+                key={`${h.title} ${h.date}`}
+                title={h.title}
+                org={h.detail}
+                date={h.date}
+              />
+            ))}
+          />
+        </Section>
+
+        <Section title="Projects">
+          <Fold
+            limit={5}
+            noun="projects"
+            items={projects.map((p) => (
+              <Entry key={p.href} title={p.title} href={p.href} date={p.date}>
+                <p className="max-w-[66ch]">{p.detail}</p>
+              </Entry>
+            ))}
+          />
+        </Section>
+      </main>
+
+      <footer className="field gutter mt-24 py-14 md:mt-32 md:py-20">
+        <p className="narrow max-w-[24ch] text-[clamp(1.875rem,3.6vw,3rem)] leading-[1.12] font-bold">
+          Working on something that has to hold up?{' '}
+          <A href={contactHref}>Write to me.</A>
+        </p>
+        <p className="mt-8">
+          {site.name} (Trần Quang Minh), {site.location}
+          {contactEmail && <span className="block">{contactEmail}</span>}
+        </p>
+      </footer>
+    </>
+  );
+}

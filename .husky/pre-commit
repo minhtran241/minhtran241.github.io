@@ -1,2 +1,1 @@
-npx lint-staged
-git update-index --again
+bunx lint-staged

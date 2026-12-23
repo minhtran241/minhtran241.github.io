@@ -24,6 +24,15 @@ jobs:
       - run: bun run typecheck
       - run: bun run unused
       - run: bun audit
+
+  # macOS runs WebKit without installing system packages, which can stall on Ubuntu.
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
       - run: bun run build
-      - run: bunx playwright install --with-deps chromium webkit
+      - run: bunx playwright install chromium webkit
       - run: bun run test

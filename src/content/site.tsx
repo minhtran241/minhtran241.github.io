@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { A } from '@/components/link';
 
 export const site = {
-  url: 'https://tranmq.vercel.app',
+  url: 'https://minhtq.vercel.app',
   name: 'Minh Tran',
   title: 'Minh Tran, AI engineer and machine learning researcher',
   description:
@@ -32,7 +32,7 @@ export const profiles = [
 export const people: Record<string, string> = {
   'Dat Nguyen': 'https://www.linkedin.com/in/imtiendat0311/',
   'Quoc Ho': 'https://orcid.org/0009-0004-5825-1977',
-  'Rahat Ibn Rafiq': 'https://rahatibnrafiq.github.io/',
+  'Rahat Ibn Rafiq': 'https://www.gvsu.edu/computing/rafiq-rahat-ibn-158',
   'Xiang Cao': 'https://www.gvsu.edu/computing/cao-xiang-72',
   'Denton Bobeldyk': 'https://www.gvsu.edu/computing/bobeldyk-denton-149',
   'Jonathan P. Leidig': 'https://www.gvsu.edu/computing/leidig-jonathan-153',

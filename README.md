@@ -1,7 +1,7 @@
 # minhtran-site
 
 Personal site of Minh Tran: research, experience and honors on one page.
-Live at [tranmq.vercel.app](https://tranmq.vercel.app).
+Live at [minhtq.vercel.app](https://minhtq.vercel.app).
 
 Built with Next.js, React, Tailwind CSS and TypeScript. Every page is static.
 

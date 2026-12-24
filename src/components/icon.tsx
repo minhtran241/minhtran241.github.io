@@ -14,9 +14,7 @@ const marks: Record<string, string> = {
 const strokes: Record<string, string> = {
   Email: 'M1.5 3.5h13v9h-13zM1.5 4L8 9l6.5-5',
   Paper: 'M3 1.5h6.5L13 5v9.5H3zM9 1.5v4h4M5.5 8.5h5M5.5 11.5h5',
-  PDF: 'M3 1.5h6.5L13 5v9.5H3zM8 5v6.5M5.5 9L8 11.5 10.5 9',
   Code: 'M4.5 4L1 8l3.5 4M11.5 4L15 8l-3.5 4M9.5 2.5l-3 11',
-  Model: 'M8 1.5l5.5 3.2v6.6L8 14.5l-5.5-3.2V4.7zM2.5 4.7L8 8l5.5-3.3M8 8v6.5',
   Cite: 'M6.5 8.5H2V4h4.5v5.5L4 12.5M14 8.5H9.5V4H14v5.5l-2.5 3',
   copy: 'M5.5 5.5h9v9h-9zM10.5 5.5v-4h-9v9h4',
   check: 'M2 8.5L6 12.5 14 3.5',

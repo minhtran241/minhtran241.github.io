@@ -1,5 +1,19 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, type Locator, test } from '@playwright/test';
+
+/** Rows slide in after a jump, and could slip from under a fast click. */
+async function press(target: Locator) {
+  await target.scrollIntoViewIfNeeded();
+  const top = async () => (await target.boundingBox())?.y;
+  await expect
+    .poll(async () => {
+      const before = await top();
+      await target.page().waitForTimeout(100);
+      return before === (await top());
+    })
+    .toBe(true);
+  await target.click();
+}
 
 test('loads without console errors', async ({ page }) => {
   const errors: string[] = [];
@@ -56,19 +70,17 @@ test('every link has a target, and outside links open a new tab', async ({
 
 test('news opens, and its links land on the paper', async ({ page }) => {
   await page.goto('/');
-  await page.getByText('Show more news').click();
-  await page
-    .getByRole('link', { name: 'Raspberry Pi edge computing prototype' })
-    .click();
+  await press(page.getByText('Show more news'));
+  await press(
+    page.getByRole('link', { name: 'Raspberry Pi edge computing prototype' }),
+  );
   await expect(page.locator('#prototype h3')).toBeInViewport();
 });
 
 test('a citation opens', async ({ page }) => {
-  // The row slides in after a jump, and could slip from under a fast click.
-  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const paper = page.locator('#compression');
-  await paper.getByText('Cite', { exact: true }).click();
+  await press(paper.getByText('Cite', { exact: true }));
   await expect(paper.locator('pre')).toBeVisible();
   await expect(paper.getByRole('button')).toHaveText('Copy BibTeX');
 });
@@ -142,7 +154,7 @@ test('the menu never covers the focused link', async ({ page }) => {
 test('one command example is open at a time', async ({ page }) => {
   await page.goto('/');
   const examples = page.locator('figure details[name]');
-  await examples.nth(2).locator('summary').click();
+  await press(examples.nth(2).locator('summary'));
   await expect(examples.nth(2).locator('li').first()).toBeVisible();
   await expect(examples.nth(0)).not.toHaveAttribute('open');
 });
@@ -151,7 +163,7 @@ test('an example plays again each time it opens', async ({ page }) => {
   await page.goto('/');
   const first = page.locator('figure details[name]').first();
   const second = page.locator('figure details[name]').nth(1);
-  await second.locator('summary').click();
+  await press(second.locator('summary'));
   await first.locator('summary').click();
   const step = first.locator('li').last();
   expect(await step.evaluate((element) => element.getAnimations().length)).toBe(

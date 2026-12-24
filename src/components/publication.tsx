@@ -35,7 +35,7 @@ export function Publication({ paper }: { paper: Data }) {
     <Work
       id={paper.id}
       title={paper.title}
-      href={paper.links[0]?.href}
+      href={paper.paper ?? paper.code}
       date={paper.date}
       image={paper.image}
     >
@@ -55,18 +55,26 @@ export function Publication({ paper }: { paper: Data }) {
             paper.venue
           )}
         </p>
-        {paper.links.map((link) => (
-          <p key={link.href} className="font-medium text-ink">
-            <A
-              href={link.href}
-              aria-label={`${link.label}: ${paper.title}`}
-              className="group whitespace-nowrap"
-            >
-              <Icon name={link.label} />
-              <span className="link [--rest:0%]">{link.label}</span>
-            </A>
-          </p>
-        ))}
+        {(
+          [
+            ['Paper', paper.paper],
+            ['Code', paper.code],
+          ] as const
+        ).map(
+          ([label, href]) =>
+            href && (
+              <p key={label} className="font-medium text-ink">
+                <A
+                  href={href}
+                  aria-label={`${label}: ${paper.title}`}
+                  className="group whitespace-nowrap"
+                >
+                  <Icon name={label} />
+                  <span className="link [--rest:0%]">{label}</span>
+                </A>
+              </p>
+            ),
+        )}
         <details className="min-w-0 text-ink open:w-full">
           <summary
             className="group w-fit cursor-pointer list-none font-medium [&::-webkit-details-marker]:hidden"

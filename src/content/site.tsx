@@ -72,8 +72,10 @@ export type Publication = {
   venue: string;
   venueHref?: string;
   date: string;
-  /** Most important first: the title opens the first one. */
-  links: { label: string; href: string }[];
+  /** The only links a paper has, so every row looks the same. The title opens
+   * the paper, or the code until the paper is out. */
+  paper?: string;
+  code?: string;
   bibtex: string;
 };
 
@@ -100,13 +102,7 @@ export const publications: Publication[] = [
     venue: 'IEEE OCEANS 2026',
     venueHref: 'https://monterey26.oceansconference.org/',
     date: 'Sep 2026',
-    links: [
-      { label: 'Code', href: 'https://github.com/imtiendat0311/coral-dinov3' },
-      {
-        label: 'Model',
-        href: 'https://huggingface.co/imtiendat0311/coral-dinov3-vit-convnext',
-      },
-    ],
+    code: 'https://github.com/imtiendat0311/coral-dinov3',
     bibtex: `@inproceedings{nguyen2026coral,
   title     = {Robust In-Situ Coral Image Classification with a {DINOv3} Hybrid Vision Architecture},
   author    = {Nguyen, Dat and Tran, Minh and Bobeldyk, Denton and Leidig, Jonathan P.},
@@ -131,9 +127,7 @@ export const publications: Publication[] = [
     venue: 'ACM MLCI 2026',
     venueHref: 'https://www.icmlci.com/index.html',
     date: 'Apr 2026',
-    links: [
-      { label: 'Paper', href: 'https://doi.org/10.1145/3815970.3815979' },
-    ],
+    paper: 'https://doi.org/10.1145/3815970.3815979',
     bibtex: `@inproceedings{tran2026compression,
   title     = {Efficient Layout-Aware Document Understanding for Educational Transcripts via Systematic Model Compression},
   author    = {Tran, Minh and Ho, Quoc and Ibn Rafiq, Rahat},
@@ -159,16 +153,8 @@ export const publications: Publication[] = [
     venue: 'IEEE SoutheastCon 2026',
     venueHref: 'https://ieeexplore.ieee.org/xpl/conhome/11475917/proceeding',
     date: 'Mar 2026',
-    links: [
-      {
-        label: 'Paper',
-        href: 'https://doi.org/10.1109/SoutheastCon63549.2026.11476452',
-      },
-      {
-        label: 'Code',
-        href: 'https://github.com/minhtran241/edge-data-placement',
-      },
-    ],
+    paper: 'https://doi.org/10.1109/SoutheastCon63549.2026.11476452',
+    code: 'https://github.com/minhtran241/edge-data-placement',
     bibtex: `@inproceedings{tran2026allocation,
   title     = {Data Allocation for Performance Improvement in Edge Computing},
   author    = {Tran, Minh and Cao, Xiang},
@@ -194,20 +180,8 @@ export const publications: Publication[] = [
     venue: 'IEEE AIIoT 2025',
     venueHref: 'https://worldaiiotcongress.org/2025/',
     date: 'May 2025',
-    links: [
-      {
-        label: 'Paper',
-        href: 'https://doi.org/10.1109/AIIoT65859.2025.11105362',
-      },
-      {
-        label: 'PDF',
-        href: 'https://www.researchgate.net/publication/394657478_A_Distributed_Edge_Computing_Prototype_Using_Raspberry_PIs',
-      },
-      {
-        label: 'Code',
-        href: 'https://github.com/minhtran241/edge-computing-models',
-      },
-    ],
+    paper: 'https://doi.org/10.1109/AIIoT65859.2025.11105362',
+    code: 'https://github.com/minhtran241/edge-computing-models',
     bibtex: `@inproceedings{tran2025prototype,
   title     = {A Distributed Edge Computing Prototype Using Raspberry {PIs}},
   author    = {Tran, Minh and Cao, Xiang},

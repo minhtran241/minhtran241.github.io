@@ -39,6 +39,16 @@ const links = contactEmail
   ? [{ label: 'Email', href: contactHref }, ...profiles]
   : profiles;
 
+/** Shown at both ends of the page. */
+const contacts = links.map((link) => (
+  <li key={link.label} className="py-2 font-medium">
+    <A href={link.href} className="group whitespace-nowrap">
+      <Icon name={link.label} />
+      <span className="link [--rest:0%]">{link.label}</span>
+    </A>
+  </li>
+));
+
 const person = {
   '@type': 'Person',
   name: site.name,
@@ -73,7 +83,7 @@ const profile = {
     author: paper.authors.map((name) => ({ '@type': 'Person', name })),
     datePublished: paper.date.slice(-4),
     isPartOf: { '@type': 'PublicationIssue', name: paper.venue },
-    url: paper.links[0]?.href,
+    url: paper.paper ?? paper.code,
   })),
 };
 
@@ -130,14 +140,7 @@ export default function Home() {
                 <Icon name="arrow" className="nudge text-accent text-[0.8em]" />
               </A>
             </li>
-            {links.map((link) => (
-              <li key={link.label} className="py-2">
-                <A href={link.href} className="group whitespace-nowrap">
-                  <Icon name={link.label} />
-                  <span className="link [--rest:0%]">{link.label}</span>
-                </A>
-              </li>
-            ))}
+            {contacts}
           </ul>
         </div>
       </header>
@@ -247,7 +250,8 @@ export default function Home() {
             Write to me.
           </A>
         </p>
-        <p className="relative mt-8">
+        <ul className="relative mt-6 flex flex-wrap gap-x-6">{contacts}</ul>
+        <p className="relative mt-6">
           {site.name} (Trần Quang Minh), {site.location}
           {contactEmail && <span className="block">{contactEmail}</span>}
         </p>

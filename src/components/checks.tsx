@@ -35,8 +35,8 @@ export function Checks({
                   } as CSSProperties
                 }
               >
-                <summary className="flex cursor-pointer list-none items-baseline justify-between gap-x-4 px-4 py-2.5 hover:bg-rule/50 [&::-webkit-details-marker]:hidden">
-                  <code className="min-w-0 wrap-anywhere font-mono text-sm sm:text-[0.9375rem]">
+                <summary className="flex cursor-pointer list-none items-baseline gap-x-3 px-4 py-2.5 hover:bg-rule/50 [&::-webkit-details-marker]:hidden">
+                  <code className="min-w-0 grow wrap-anywhere font-mono text-sm sm:text-[0.9375rem]">
                     <span aria-hidden="true" className="text-(--line)">
                       ${' '}
                     </span>
@@ -48,6 +48,10 @@ export function Checks({
                     <Icon name={allowed ? 'check' : 'cross'} />
                     {allowed ? 'Runs' : 'Refused'}
                   </span>
+                  <Icon
+                    name="more"
+                    className="self-center text-soft transition-transform group-open:rotate-180"
+                  />
                 </summary>
                 <ol className="grid gap-1.5 px-4 pt-1 pb-4">
                   {stages.map((stage, step) => (

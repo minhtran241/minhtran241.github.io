@@ -33,3 +33,7 @@ The CV is a separate file. Replace `public/minh-tran-cv.pdf` to update it.
 
 Every push runs all of these on GitHub Actions. When they pass on `main`, the
 same workflow publishes the site to GitHub Pages.
+
+The old address on Vercel only forwards visitors to the new one. The rules are in
+[`vercel.json`](vercel.json). It still serves the Google verification file, which
+Search Console needs to confirm the move.

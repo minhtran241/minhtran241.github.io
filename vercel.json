@@ -1,0 +1,24 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "redirects": [
+    {
+      "source": "/(minh-tran-cv.pdf|home/MinhTResume.pdf)",
+      "destination": "https://minhtran241.github.io/minh-tran-cv.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/projects",
+      "destination": "https://minhtran241.github.io/#projects",
+      "permanent": true
+    },
+    {
+      "source": "/((?!google1cdd4af9328bd04d).*)",
+      "destination": "https://minhtran241.github.io/",
+      "permanent": true
+    }
+  ]
+}

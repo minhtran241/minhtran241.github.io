@@ -106,7 +106,7 @@ export default function Home() {
             {site.name}
           </p>
         </div>
-        <div className="gutter relative flex grow flex-col justify-center overflow-clip pt-12 pb-10 md:py-16">
+        <div className="gutter relative select-none *:select-text flex grow flex-col justify-center overflow-clip pt-12 pb-10 md:py-16">
           <Lattice />
           <h1 className="rise narrow relative max-w-[30ch] text-[clamp(2.375rem,5.2vw,4.5rem)] leading-[1.03] font-bold tracking-[-0.015em] [animation-delay:90ms]">
             I study whether machine learning holds up outside{' '}
@@ -243,7 +243,7 @@ export default function Home() {
         </Section>
       </main>
 
-      <footer className="field gutter relative mt-24 overflow-clip py-14 md:mt-32 md:py-20">
+      <footer className="field gutter relative select-none *:select-text mt-24 overflow-clip py-14 md:mt-32 md:py-20">
         <Lattice />
         <p className="narrow relative max-w-[24ch] text-[clamp(1.875rem,3.6vw,3rem)] leading-[1.12] font-bold">
           Working on something that has to hold up?{' '}

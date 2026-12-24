@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { gap, sheet, speed, swell, tick } from '../src/components/wave';
 
-const cells = 60;
+const cells = 120;
 const middle = cells / 2;
 
 /** Taps the middle of a square sheet and follows the points named. */
@@ -24,14 +24,14 @@ function tap(points: [number, number][], seconds = 3) {
 
 test('a ring is round and travels at the speed of the sheet', () => {
   const { peaks } = tap([
-    [10, 0],
     [20, 0],
-    [0, 20],
-    [14, 14],
+    [40, 0],
+    [0, 40],
+    [28, 28],
   ]);
   const [near, right, down, corner] = peaks;
   if (!near || !right || !down || !corner) throw new Error('no peaks');
-  const measured = (10 * gap) / (right.time - near.time);
+  const measured = (20 * gap) / (right.time - near.time);
   expect(Math.abs(measured / speed - 1)).toBeLessThan(0.06);
   expect(down.u).toBeCloseTo(right.u, 5);
   expect(Math.abs(corner.u / right.u - 1)).toBeLessThan(0.05);
@@ -53,8 +53,8 @@ test('a finger held still leaves the dent it presses', () => {
   const water = sheet(900, 900);
   const press = { x: 450, y: 450, depth: 1, size: 60 };
   for (let time = 0; time < 12; time += tick) water.step([press]);
-  expect(water.at(15, 15).u).toBeCloseTo(-1, 1);
-  expect(water.at(17, 15).u).toBeCloseTo(-Math.exp(-0.5), 1);
+  expect(water.at(30, 30).u).toBeCloseTo(-1, 1);
+  expect(water.at(34, 30).u).toBeCloseTo(-Math.exp(-0.5), 1);
 });
 
 test('the swell solves the same equation', () => {

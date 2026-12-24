@@ -1,5 +1,5 @@
 /** Pixels between neighbouring points of the sheet. */
-export const gap = 30;
+export const gap = 15;
 /** Pixels per second. Every wave on the sheet travels at this one speed. */
 export const speed = 280;
 /** Seconds per step, far inside the stability limit of 0.86 gap / speed. */
@@ -8,7 +8,7 @@ export const tick = 1 / 240;
 /** Share of its speed a point loses each second. */
 const friction = 0.7;
 /** Rows outside the view that soak waves up, so none bounce off the edges. */
-const margin = 8;
+const margin = 16;
 const soak = 10;
 
 const read = (values: Float32Array, i: number) => values[i] ?? 0;
@@ -39,15 +39,20 @@ export function sheet(width: number, height: number) {
   });
 
   const step = (presses: Press[]) => {
-    for (let i = 0; i < count; i++) {
-      const x = ((i % columns) - margin) * gap;
-      const y = (Math.floor(i / columns) - margin) * gap;
-      let dent = 0;
-      for (const p of presses) {
-        const far = (x - p.x) ** 2 + (y - p.y) ** 2;
-        dent += p.depth * Math.exp(-far / (2 * p.size ** 2));
+    bent.set(u);
+    for (const { x, y, depth, size } of presses) {
+      const bell = (far: number) => Math.exp(-(far ** 2) / (2 * size ** 2));
+      const across = Float32Array.from({ length: columns }, (_, i) =>
+        bell((i - margin) * gap - x),
+      );
+      for (let row = 0; row < rows; row++) {
+        const dent = depth * bell((row - margin) * gap - y);
+        if (Math.abs(dent) < 1e-4) continue;
+        for (let i = 0; i < columns; i++) {
+          const here = row * columns + i;
+          bent[here] = read(bent, here) + dent * read(across, i);
+        }
       }
-      bent[i] = read(u, i) + dent;
     }
     // Nine points rather than five, or rings come out square.
     for (let y = 1; y < rows - 1; y++) {
@@ -71,13 +76,15 @@ export function sheet(width: number, height: number) {
     for (let i = 0; i < count; i++) u[i] = read(u, i) + read(velocity, i);
   };
 
-  /** Height and slope at a point of the view, counted from its corner. */
-  const at = (column: number, row: number) => {
+  /** Height and slope at a point of the view, counted from its corner.
+   * `ahead` is how much of the last step has yet to pass, from 0 to 1. */
+  const at = (column: number, row: number, ahead = 0) => {
     const i = (row + margin) * columns + column + margin;
+    const height = (j: number) => read(u, j) - read(velocity, j) * ahead;
     return {
-      u: read(u, i),
-      dx: (read(u, i + 1) - read(u, i - 1)) / (2 * gap),
-      dy: (read(u, i + columns) - read(u, i - columns)) / (2 * gap),
+      u: height(i),
+      dx: (height(i + 1) - height(i - 1)) / (2 * gap),
+      dy: (height(i + columns) - height(i - columns)) / (2 * gap),
     };
   };
 

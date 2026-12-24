@@ -219,3 +219,30 @@ test('pictures load, stay small and leave the title readable', async ({
     expect(title?.width).toBeGreaterThan(150);
   }
 });
+
+test('the grid answers a press and then comes to rest', async ({ page }) => {
+  await page.goto('/');
+  const canvas = page.locator('header canvas');
+  const picture = () =>
+    canvas.evaluate((node: HTMLCanvasElement) => node.toDataURL());
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error('no canvas');
+  const x = box.x + box.width * 0.8;
+  const y = box.y + box.height * 0.5;
+
+  // Held, dragged off the grid and clicked in haste: nothing may stay stuck.
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 60, y + 20, { steps: 5 });
+  await page.mouse.up();
+  for (let i = 0; i < 8; i++) await page.mouse.click(x, y);
+  const moves = async () => {
+    const before = await picture();
+    await page.waitForTimeout(300);
+    return before !== (await picture());
+  };
+  expect(await moves()).toBe(true);
+  // The headline taps it too, until its last word has landed.
+  await expect.poll(moves, { timeout: 20_000 }).toBe(false);
+  expect(await page.evaluate(() => String(getSelection()))).toBe('');
+});

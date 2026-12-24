@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { type Publication as Data, people, site } from '@/content/site';
 import { CopyButton } from './copy-button';
+import { Icon } from './icon';
 import { A } from './link';
 import { Work } from './work';
 
@@ -47,7 +48,7 @@ export function Publication({ paper }: { paper: Data }) {
         </p>
       )}
       <div className="mt-1.5 flex flex-wrap items-baseline gap-x-4 gap-y-2 sm:gap-x-5 text-soft">
-        <p>
+        <p className="w-full sm:w-auto">
           {paper.venueHref ? (
             <A href={paper.venueHref}>{paper.venue}</A>
           ) : (
@@ -56,17 +57,23 @@ export function Publication({ paper }: { paper: Data }) {
         </p>
         {paper.links.map((link) => (
           <p key={link.href} className="font-medium text-ink">
-            <A href={link.href} aria-label={`${link.label}: ${paper.title}`}>
-              {link.label}
+            <A
+              href={link.href}
+              aria-label={`${link.label}: ${paper.title}`}
+              className="group whitespace-nowrap"
+            >
+              <Icon name={link.label} />
+              <span className="link [--rest:0%]">{link.label}</span>
             </A>
           </p>
         ))}
         <details className="min-w-0 text-ink open:w-full">
           <summary
-            className="w-fit cursor-pointer list-none font-medium [&::-webkit-details-marker]:hidden"
+            className="group w-fit cursor-pointer list-none font-medium [&::-webkit-details-marker]:hidden"
             aria-label={`Cite: ${paper.title}`}
           >
-            <span className="link">Cite</span>
+            <Icon name="Cite" />
+            <span className="link [--rest:0%]">Cite</span>
           </summary>
           <pre className="mt-2 overflow-x-auto border border-rule p-4 text-sm leading-relaxed">
             {paper.bibtex}

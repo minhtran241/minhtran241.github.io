@@ -1,6 +1,7 @@
 import { type CSSProperties, useId } from 'react';
 import type { Check } from '@/content/site';
 import { Fold } from './fold';
+import { Icon } from './icon';
 import { Seen } from './seen';
 
 /** Commands and the check that settled each one. One is open at a time. */
@@ -44,6 +45,7 @@ export function Checks({
                   <span
                     className={`shrink-0 font-medium group-open:decided ${allowed ? '' : 'text-(--line)'}`}
                   >
+                    <Icon name={allowed ? 'check' : 'cross'} />
                     {allowed ? 'Runs' : 'Refused'}
                   </span>
                 </summary>

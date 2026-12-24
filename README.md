@@ -15,6 +15,9 @@ Papers and projects can have a small picture. Put it in
 [`src/content/images`](src/content/images), about 480×300 pixels, and set
 `image` on the entry. Without one, the text uses the full row.
 
+Links named Paper, PDF, Code, Model or a known profile get an icon by their
+label, from [`icon.tsx`](src/components/icon.tsx). Any other label shows as text.
+
 The CV is a separate file. Replace `public/minh-tran-cv.pdf` to update it.
 
 ## Environment

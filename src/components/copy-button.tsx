@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Icon } from './icon';
 
 const labels = {
   idle: 'Copy BibTeX',
@@ -25,9 +26,12 @@ export function CopyButton({ text }: { text: string }) {
     <button
       type="button"
       onClick={copy}
-      className="link my-2 cursor-pointer font-medium"
+      className="group my-2 cursor-pointer font-medium"
     >
-      <span aria-live="polite">{labels[status]}</span>
+      <Icon name={status === 'copied' ? 'check' : 'copy'} />
+      <span aria-live="polite" className="link [--rest:0%]">
+        {labels[status]}
+      </span>
     </button>
   );
 }

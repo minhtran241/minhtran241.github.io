@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { Checks } from '@/components/checks';
 import { Flow } from '@/components/flow';
 import { Fold } from '@/components/fold';
+import { Icon } from '@/components/icon';
 import { Lattice } from '@/components/lattice';
 import { A } from '@/components/link';
 import { Menu } from '@/components/menu';
@@ -126,19 +127,14 @@ export default function Home() {
                 className="press group inline-flex items-center gap-2.5 bg-on-accent [print-color-adjust:exact] px-6 py-3 font-semibold text-white"
               >
                 CV (PDF)
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 12 12"
-                  className="nudge w-3 fill-none stroke-2 stroke-accent"
-                >
-                  <path d="M1.5 10.5l9-9M3 1.5h7.5V9" />
-                </svg>
+                <Icon name="arrow" className="nudge text-accent text-[0.8em]" />
               </A>
             </li>
             {links.map((link) => (
               <li key={link.label} className="py-2">
-                <A href={link.href} className="link">
-                  {link.label}
+                <A href={link.href} className="group whitespace-nowrap">
+                  <Icon name={link.label} />
+                  <span className="link [--rest:0%]">{link.label}</span>
                 </A>
               </li>
             ))}

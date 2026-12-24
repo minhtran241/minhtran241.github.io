@@ -70,24 +70,6 @@
   }
 }
 
-/* The underline is a background, so it can sweep up into a fill on hover. */
-@utility link {
-  background:
-    linear-gradient(var(--line), var(--line)) 0 100% / 100% 0 no-repeat,
-    linear-gradient(var(--line), var(--line)) 0 100% / 100% 2px no-repeat;
-  padding-bottom: 0.1em;
-  box-decoration-break: clone;
-  transition:
-    background-size 200ms cubic-bezier(0.2, 0.7, 0.2, 1),
-    color 120ms;
-  &:hover {
-    background-size:
-      100% 100%,
-      100% 2px;
-    color: var(--on-line);
-  }
-}
-
 /* The orange bands at the top and bottom, where links switch to ink. */
 @utility field {
   --line: var(--color-on-accent);
@@ -149,6 +131,27 @@
   }
   &:active {
     scale: 0.96;
+  }
+}
+
+/* The underline is a background, so it can sweep up into a fill on hover.
+   Beside an icon it waits for the pointer: --rest is its width until then. */
+@utility link {
+  background:
+    linear-gradient(var(--line), var(--line)) 0 100% / 100% 0 no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 100% / var(--rest, 100%) 2px
+    no-repeat;
+  padding-bottom: 0.1em;
+  box-decoration-break: clone;
+  transition:
+    background-size 200ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    color 120ms;
+  &:hover,
+  .group:hover > & {
+    background-size:
+      100% 100%,
+      100% 2px;
+    color: var(--on-line);
   }
 }
 

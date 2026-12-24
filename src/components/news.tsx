@@ -11,7 +11,7 @@ export function News() {
         items={news.map((item) => (
           <li
             key={item.id}
-            className="grid sm:grid-cols-[6rem_minmax(0,1fr)] sm:gap-x-4"
+            className="reveal grid sm:grid-cols-[6rem_minmax(0,1fr)] sm:gap-x-4"
           >
             <span className="text-soft tabular-nums">{item.date}</span>
             <p className="max-w-[66ch]">{item.text}</p>

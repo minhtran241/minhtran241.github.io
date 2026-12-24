@@ -158,3 +158,41 @@ test('an example plays again each time it opens', async ({ page }) => {
   await expect(first.locator('summary')).toContainText('Refused');
   await expect(second.locator('li').first()).toBeHidden();
 });
+
+test('the menu marker follows the pointer and goes back', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'needs a mouse');
+  await page.goto('/#research');
+  const marker = page.locator('nav span[aria-hidden]');
+  const left = async (selector: string) =>
+    (await page.locator(selector).boundingBox())?.x ?? 0;
+  const at = async () => (await marker.boundingBox())?.x ?? 0;
+  await expect.poll(at).toBeCloseTo(await left('nav a[href="#research"]'), 0);
+  // Not `hover`, which may scroll the page first.
+  await page.mouse.move((await left('nav a[href="#honors"]')) + 20, 25);
+  await expect.poll(at).toBeCloseTo(await left('nav a[href="#honors"]'), 0);
+  await page.mouse.move(640, 600);
+  await expect.poll(at).toBeCloseTo(await left('nav a[href="#research"]'), 0);
+});
+
+test('a menu link lands with its title fully shown under the menu', async ({
+  page,
+}) => {
+  await page.goto('/');
+  for (const id of ['research', 'experience', 'education']) {
+    await page.locator(`nav a[href="#${id}"]`).click();
+    const shift = () =>
+      page.evaluate((name) => {
+        const title = document.querySelector(`#${name} h2 span span`);
+        const menu = document.querySelector('nav');
+        if (!title || !menu) return 'missing';
+        const { top, bottom } = title.getBoundingClientRect();
+        const moved = getComputedStyle(title).translate;
+        const under = top >= menu.getBoundingClientRect().bottom;
+        return moved === 'none' && under && bottom < window.innerHeight;
+      }, id);
+    await expect.poll(shift).toBe(true);
+  }
+});

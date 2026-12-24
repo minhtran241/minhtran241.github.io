@@ -20,8 +20,9 @@ type Point = {
   vy: number;
 };
 
-/** An ordered grid of points. The pointer disturbs it and it springs back. */
-export function Lattice({ className }: { className?: string }) {
+/** An ordered grid of points. The pointer disturbs it and it springs back.
+ * At rest it shows only on the right; anywhere else a disturbance reveals it. */
+export function Lattice() {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -67,8 +68,13 @@ export function Lattice({ className }: { className?: string }) {
     const draw = (time: number) => {
       context.clearRect(0, 0, width, height);
       const now = performance.now();
-      const far = Math.hypot(width, height) + front;
-      waves = waves.filter((w) => ((now - w.start) / 1000) * speed < far);
+      waves = waves.filter((w) => {
+        const farX = Math.max(Math.abs(w.x), Math.abs(width - w.x));
+        const farY = Math.max(Math.abs(w.y), Math.abs(height - w.y));
+        const far = Math.hypot(farX, farY) + front;
+        return ((now - w.start) / 1000) * speed < far;
+      });
+      const calm = width < 768 ? 0.67 : 0.5;
 
       for (const p of points) {
         const dx = p.x - pointer.x;
@@ -93,13 +99,14 @@ export function Lattice({ className }: { className?: string }) {
 
       // Links appear only where the grid is strained.
       for (const [i, p] of points.entries()) {
-        const strain = Math.min(
-          1,
-          Math.hypot(p.x - p.homeX, p.y - p.homeY) / 26,
-        );
+        const shown = Math.max(0, (p.homeX / width - calm) / (1 - calm));
+        // Fainter on the left, where it passes behind small text.
+        const strain =
+          Math.min(1, Math.hypot(p.x - p.homeX, p.y - p.homeY) / 26) *
+          (0.35 + 0.65 * Math.min(1, shown * 3));
         const wave =
           (Math.sin(p.homeX * 0.012 + p.homeY * 0.017 - time * 0.9) + 1) / 2;
-        if (strain > 0.06) {
+        if (strain > 0.03) {
           context.globalAlpha = strain * 0.45;
           context.beginPath();
           const right = (i + 1) % columns ? points[i + 1] : undefined;
@@ -111,7 +118,9 @@ export function Lattice({ className }: { className?: string }) {
           }
           context.stroke();
         }
-        context.globalAlpha = Math.min(1, 0.22 + wave ** 3 * 0.6 + strain);
+        const alpha = (0.22 + wave ** 3 * 0.6) * shown + strain;
+        if (alpha < 0.02) continue;
+        context.globalAlpha = Math.min(1, alpha);
         context.beginPath();
         context.arc(
           p.x,
@@ -165,15 +174,22 @@ export function Lattice({ className }: { className?: string }) {
 
     // A click or tap anywhere on the band sends a wave through the grid.
     const band = canvas.closest('header, footer');
+    const send = (x: number, y: number) => {
+      const box = canvas.getBoundingClientRect();
+      waves.push({ x: x - box.left, y: y - box.top, start: performance.now() });
+      wake();
+    };
     const tap = (event: Event) => {
       if (still.matches || !(event instanceof PointerEvent)) return;
-      const box = canvas.getBoundingClientRect();
-      waves.push({
-        x: event.clientX - box.left,
-        y: event.clientY - box.top,
-        start: performance.now(),
-      });
-      wake();
+      send(event.clientX, event.clientY);
+    };
+    // So does every new word in the headline, from where it lands.
+    const land = (event: Event) => {
+      if (!(event instanceof AnimationEvent && event.target instanceof Element))
+        return;
+      if (!visible || !event.animationName.startsWith('roll-')) return;
+      const box = event.target.getBoundingClientRect();
+      send(box.left + box.width / 2, box.top);
     };
 
     const leave = () => {
@@ -193,6 +209,7 @@ export function Lattice({ className }: { className?: string }) {
     still.addEventListener('change', update);
     window.addEventListener('pointermove', move, { passive: true });
     band?.addEventListener('pointerdown', tap, { passive: true });
+    band?.addEventListener('animationstart', land);
     document.documentElement.addEventListener('pointerleave', leave);
 
     return () => {
@@ -202,12 +219,13 @@ export function Lattice({ className }: { className?: string }) {
       still.removeEventListener('change', update);
       window.removeEventListener('pointermove', move);
       band?.removeEventListener('pointerdown', tap);
+      band?.removeEventListener('animationstart', land);
       document.documentElement.removeEventListener('pointerleave', leave);
     };
   }, []);
 
   return (
-    <div aria-hidden="true" className={className}>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
       <canvas ref={ref} className="size-full" />
     </div>
   );

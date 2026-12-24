@@ -14,13 +14,15 @@ export function Section({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="reveal gutter grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-6 pt-16 md:grid-cols-[minmax(0,3fr)_minmax(0,9fr)] md:pt-24"
+      className="gutter -scroll-mt-16 grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-6 pt-16 md:grid-cols-[minmax(0,3fr)_minmax(0,9fr)] md:pt-24"
     >
       <h2
         id={`${id}-title`}
         className="narrow self-start text-[1.875rem] leading-tight font-bold md:sticky md:top-20"
       >
-        {title}
+        <span className="-mb-[0.15em] block overflow-y-clip pb-[0.15em]">
+          <span className="emerge block">{title}</span>
+        </span>
       </h2>
       <div>{children}</div>
     </section>
@@ -43,7 +45,7 @@ export function Entry({
   children?: ReactNode;
 }) {
   return (
-    <li className="row grid grid-cols-[minmax(0,1fr)] gap-x-10 border-t border-rule py-5 sm:grid-cols-[minmax(0,1fr)_auto]">
+    <li className="row reveal grid grid-cols-[minmax(0,1fr)] gap-x-10 border-t border-rule py-5 sm:grid-cols-[minmax(0,1fr)_auto]">
       <div>
         <h3 className="text-lg leading-snug font-semibold">
           {href ? <A href={href}>{title}</A> : title}

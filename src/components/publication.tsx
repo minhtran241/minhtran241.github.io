@@ -28,12 +28,12 @@ function Authors({ names }: { names: string[] }) {
   );
 }
 
-/** The scroll margin leaves room for the 4rem slide of the section around it. */
+/** The scroll margin leaves room for the slide of the row itself. */
 export function Publication({ paper }: { paper: Data }) {
   return (
     <li
       id={paper.id}
-      className="landed row grid scroll-mt-24 grid-cols-[minmax(0,1fr)] gap-x-4 border-t border-rule py-5 sm:grid-cols-[6rem_minmax(0,1fr)]"
+      className="landed row reveal grid scroll-mt-16 grid-cols-[minmax(0,1fr)] gap-x-4 border-t border-rule py-5 sm:grid-cols-[6rem_minmax(0,1fr)]"
     >
       <p className="text-soft tabular-nums">{paper.date}</p>
       <div>

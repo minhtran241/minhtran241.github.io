@@ -106,7 +106,7 @@ export default function Home() {
           </p>
         </div>
         <div className="gutter relative flex grow flex-col justify-center overflow-clip pt-12 pb-10 md:py-16">
-          <Lattice className="pointer-events-none absolute inset-y-0 right-0 w-1/3 mask-[linear-gradient(to_left,black,transparent)] md:w-1/2" />
+          <Lattice />
           <h1 className="rise narrow relative max-w-[30ch] text-[clamp(2.375rem,5.2vw,4.5rem)] leading-[1.03] font-bold tracking-[-0.015em] [animation-delay:90ms]">
             I study whether machine learning holds up outside{' '}
             <Rolling words={outside} last="the benchmark." />
@@ -122,9 +122,16 @@ export default function Home() {
             <li>
               <A
                 href={site.cv}
-                className="inline-block bg-on-accent [print-color-adjust:exact] px-6 py-3 font-semibold text-white transition-transform hover:-translate-y-0.5"
+                className="press group inline-flex items-center gap-2.5 bg-on-accent [print-color-adjust:exact] px-6 py-3 font-semibold text-white"
               >
                 CV (PDF)
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 12 12"
+                  className="nudge w-3 fill-none stroke-2 stroke-accent"
+                >
+                  <path d="M1.5 10.5l9-9M3 1.5h7.5V9" />
+                </svg>
               </A>
             </li>
             {links.map((link) => (
@@ -173,7 +180,7 @@ export default function Home() {
                   items={role.work.map((item) => (
                     <li
                       key={item.name}
-                      className="grid grid-cols-[minmax(0,1fr)] gap-x-4 lg:grid-cols-[11rem_minmax(0,1fr)]"
+                      className="reveal grid grid-cols-[minmax(0,1fr)] gap-x-4 lg:grid-cols-[11rem_minmax(0,1fr)]"
                     >
                       <p className="font-semibold">{item.name}</p>
                       <div className="max-w-[66ch]">
@@ -236,7 +243,7 @@ export default function Home() {
       </main>
 
       <footer className="field gutter relative mt-24 overflow-clip py-14 md:mt-32 md:py-20">
-        <Lattice className="pointer-events-none absolute inset-y-0 right-0 w-1/3 mask-[linear-gradient(to_left,black,transparent)] md:w-1/2" />
+        <Lattice />
         <p className="narrow relative max-w-[24ch] text-[clamp(1.875rem,3.6vw,3rem)] leading-[1.12] font-bold">
           Working on something that has to hold up?{' '}
           <A href={contactHref} className="link whitespace-nowrap">

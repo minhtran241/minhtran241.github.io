@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 /** Stays at the top while scrolling and marks the section being read. */
 export function Menu({ titles }: { titles: string[] }) {
   const [current, setCurrent] = useState('');
+  const [pointed, setPointed] = useState('');
   const marker = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -44,12 +45,20 @@ export function Menu({ titles }: { titles: string[] }) {
 
   useEffect(() => {
     // A menu wider than the window scrolls sideways to keep the marked link in view.
-    const link = document.querySelector<HTMLElement>(
-      `nav a[href="#${current}"]`,
-    );
+    const list = marker.current?.parentElement;
+    const link = list?.querySelector<HTMLElement>(`a[href="#${current}"]`);
+    if (!list || !link) return;
+    list.scrollTo({
+      left: link.offsetLeft - (list.clientWidth - link.offsetWidth) / 2,
+    });
+  }, [current]);
+
+  useEffect(() => {
     const line = marker.current;
-    const list = line?.parentElement;
-    if (!line || !list) return;
+    const link = line?.parentElement?.querySelector<HTMLElement>(
+      `a[href="#${pointed || current}"]`,
+    );
+    if (!line) return;
     const place = () => {
       line.style.opacity = link ? '1' : '0';
       if (!link) return;
@@ -57,14 +66,9 @@ export function Menu({ titles }: { titles: string[] }) {
       line.style.width = `${link.offsetWidth}px`;
     };
     place();
-    if (link) {
-      list.scrollTo({
-        left: link.offsetLeft - (list.clientWidth - link.offsetWidth) / 2,
-      });
-    }
     window.addEventListener('resize', place);
     return () => window.removeEventListener('resize', place);
-  }, [current]);
+  }, [current, pointed]);
 
   return (
     <nav
@@ -80,17 +84,21 @@ export function Menu({ titles }: { titles: string[] }) {
               key={id}
               href={`#${id}`}
               aria-current={id === current ? 'location' : undefined}
-              className="shrink-0 border-b-3 border-transparent pt-3.5 pb-3 font-medium -outline-offset-3 hover:border-on-accent/40"
+              onPointerEnter={(event) =>
+                event.pointerType === 'mouse' && setPointed(id)
+              }
+              onPointerLeave={() => setPointed('')}
+              className="shrink-0 pt-3.5 pb-[0.9375rem] font-medium -outline-offset-3"
             >
               {title}
             </a>
           );
         })}
-        {/* Slides from one link to the next. */}
+        {/* Slides to the section being read, or to the link under the pointer. */}
         <span
           ref={marker}
           aria-hidden="true"
-          className="absolute bottom-0 left-0 h-[3px] bg-on-accent opacity-0 transition-[translate,width,opacity] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          className="absolute bottom-0 left-0 h-[3px] bg-on-accent opacity-0 transition-[translate,width,opacity] duration-400 ease-[cubic-bezier(0.34,1.45,0.5,1)]"
         />
       </div>
     </nav>

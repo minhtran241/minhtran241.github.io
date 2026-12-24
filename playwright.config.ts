@@ -14,5 +14,5 @@ export default defineConfig({
     { name: 'desktop', use: devices['Desktop Chrome'] },
     { name: 'iphone', use: devices['iPhone 15'] },
   ],
-  webServer: { command: 'bun run start -p 3111', url },
+  webServer: { command: 'bun run start', url },
 });

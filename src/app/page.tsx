@@ -1,10 +1,13 @@
 import Image from 'next/image';
+import { Checks } from '@/components/checks';
 import { Flow } from '@/components/flow';
 import { Fold } from '@/components/fold';
 import { Lattice } from '@/components/lattice';
 import { A } from '@/components/link';
+import { Menu } from '@/components/menu';
 import { News } from '@/components/news';
 import { Publication } from '@/components/publication';
+import { Rolling } from '@/components/rolling';
 import { Entry, Section } from '@/components/section';
 import portrait from '@/content/portrait.jpg';
 import {
@@ -13,6 +16,7 @@ import {
   education,
   experience,
   honors,
+  outside,
   profiles,
   projects,
   publications,
@@ -88,8 +92,8 @@ export default function Home() {
         Skip to content
       </a>
 
-      <header className="field flex flex-col pt-5 md:min-h-[min(46rem,88svh)]">
-        <div className="gutter flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+      <header className="field flex flex-col pt-5 md:min-h-[min(43rem,calc(94svh-3.25rem))] print:min-h-0">
+        <div className="gutter">
           <p className="flex items-center gap-3.5 text-xl font-bold">
             <Image
               src={portrait}
@@ -100,37 +104,25 @@ export default function Home() {
             />
             {site.name}
           </p>
-          <nav
-            aria-label="Sections"
-            className="grid grid-cols-3 gap-x-6 sm:flex sm:flex-wrap sm:gap-x-7"
-          >
-            {sections.map((title) => (
-              <a
-                key={title}
-                href={`#${title.toLowerCase()}`}
-                className="py-1.5 font-medium underline-offset-4 hover:underline"
-              >
-                {title}
-              </a>
-            ))}
-          </nav>
         </div>
         <div className="gutter relative flex grow flex-col justify-center overflow-clip pt-12 pb-10 md:py-16">
           <Lattice className="pointer-events-none absolute inset-y-0 right-0 w-1/3 mask-[linear-gradient(to_left,black,transparent)] md:w-1/2" />
           <h1 className="rise narrow relative max-w-[30ch] text-[clamp(2.375rem,5.2vw,4.5rem)] leading-[1.03] font-bold tracking-[-0.015em] [animation-delay:90ms]">
-            I study whether machine learning holds up outside the benchmark.
+            I study whether machine learning holds up outside{' '}
+            <Rolling words={outside} last="the benchmark." />
           </h1>
           <p className="rise relative mt-6 max-w-[60ch] text-lg leading-normal [animation-delay:180ms]">
             At <A href={vinSmart}>VinSmart Future</A> in Hanoi I work on coding
             agents: what they may run, how they share work, when they are stuck,
-            and how to measure them fairly. My papers cover model compression,
-            computer vision and edge computing.
+            and how to measure them fairly. My papers so far range from model
+            compression to computer vision and edge computing, and I am open to
+            other problems in machine learning.
           </p>
           <ul className="rise relative mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 font-medium [animation-delay:270ms]">
             <li>
               <A
                 href={site.cv}
-                className="inline-block bg-on-accent px-6 py-3 font-semibold text-white transition-transform hover:-translate-y-0.5"
+                className="inline-block bg-on-accent [print-color-adjust:exact] px-6 py-3 font-semibold text-white transition-transform hover:-translate-y-0.5"
               >
                 CV (PDF)
               </A>
@@ -145,6 +137,7 @@ export default function Home() {
           </ul>
         </div>
       </header>
+      <Menu titles={sections} />
 
       <main id="content" tabIndex={-1} className="outline-none">
         <Section title="News">
@@ -176,15 +169,16 @@ export default function Home() {
                 <Fold
                   limit={6}
                   noun="work"
-                  className="grid gap-5 pt-3 pb-1"
+                  className="grid grid-cols-[minmax(0,1fr)] gap-5 pt-3 pb-1"
                   items={role.work.map((item) => (
                     <li
                       key={item.name}
-                      className="grid gap-x-4 lg:grid-cols-[11rem_minmax(0,1fr)]"
+                      className="grid grid-cols-[minmax(0,1fr)] gap-x-4 lg:grid-cols-[11rem_minmax(0,1fr)]"
                     >
                       <p className="font-semibold">{item.name}</p>
                       <div className="max-w-[66ch]">
                         {item.flow && <Flow steps={item.flow} />}
+                        {item.checks && <Checks {...item.checks} />}
                         <p>{item.text}</p>
                       </div>
                     </li>
@@ -241,12 +235,15 @@ export default function Home() {
         </Section>
       </main>
 
-      <footer className="field gutter mt-24 py-14 md:mt-32 md:py-20">
-        <p className="narrow max-w-[24ch] text-[clamp(1.875rem,3.6vw,3rem)] leading-[1.12] font-bold">
+      <footer className="field gutter relative mt-24 overflow-clip py-14 md:mt-32 md:py-20">
+        <Lattice className="pointer-events-none absolute inset-y-0 right-0 w-1/3 mask-[linear-gradient(to_left,black,transparent)] md:w-1/2" />
+        <p className="narrow relative max-w-[24ch] text-[clamp(1.875rem,3.6vw,3rem)] leading-[1.12] font-bold">
           Working on something that has to hold up?{' '}
-          <A href={contactHref}>Write to me.</A>
+          <A href={contactHref} className="link whitespace-nowrap">
+            Write to me.
+          </A>
         </p>
-        <p className="mt-8">
+        <p className="relative mt-8">
           {site.name} (Trần Quang Minh), {site.location}
           {contactEmail && <span className="block">{contactEmail}</span>}
         </p>

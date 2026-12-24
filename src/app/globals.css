@@ -29,7 +29,7 @@
   }
   html {
     color-scheme: light dark;
-    scroll-padding-top: 1.5rem;
+    scroll-padding-top: 4rem;
   }
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -96,6 +96,17 @@
   color: var(--color-on-accent);
 }
 
+/* A dark panel in both color schemes. */
+@utility terminal {
+  --color-soft: #b5a5a5;
+  --color-rule: #453638;
+  --line: var(--color-accent);
+  background: var(--color-on-accent);
+  color: #f6eeec;
+  border: 1px solid light-dark(transparent, #453638);
+  print-color-adjust: exact;
+}
+
 @utility narrow {
   font-stretch: 88%;
 }
@@ -113,6 +124,123 @@
       animation: settle linear both;
       animation-timeline: view();
       animation-range: entry 0% entry min(100%, 16rem);
+    }
+  }
+}
+
+/* An opened example plays like a terminal: the command is typed, the checks
+   answer one by one, and the verdict comes last. */
+@utility typed {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: typed var(--typing) steps(var(--letters)) backwards;
+  }
+}
+
+@utility arrive {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: arrive 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--typing) + 150ms + var(--i) * 380ms);
+  }
+}
+
+@utility decided {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: decided 420ms cubic-bezier(0.34, 1.7, 0.5, 1) backwards;
+    animation-delay: calc(var(--typing) + 100ms + var(--checks) * 380ms);
+  }
+}
+
+/* Chrome freezes the inside of a closed <details>, and a frozen animation never
+   starts again. Hiding it this way lets every opening play from the start. */
+.terminal details[name]:not([open])::details-content {
+  content-visibility: visible;
+  visibility: hidden;
+}
+
+/* Without scripts nothing would start them again, so nothing is held. */
+@media (scripting: enabled) {
+  .unseen * {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes typed {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: -0.5rem 0;
+  }
+}
+
+@keyframes decided {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+/* The topics in the headline: each rolls up into place and out again. */
+@utility roll-by {
+  opacity: 0;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: roll-by 1.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 1s);
+  }
+}
+
+@utility roll-in {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: roll-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 1s)
+      backwards;
+  }
+}
+
+@keyframes roll-by {
+  0% {
+    opacity: 1;
+    translate: 0 120%;
+  }
+  /* The next one enters after 1s, so this one leaves at the same moment. */
+  40%,
+  71.4% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 1;
+    translate: 0 -120%;
+  }
+}
+
+@keyframes roll-in {
+  from {
+    translate: 0 120%;
+  }
+}
+
+/* The rule above a row fills with color from the left under the pointer. */
+@utility row {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 2px;
+    background: var(--line);
+    scale: 0 1;
+    transform-origin: 0 0;
+    transition: scale 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (hover: hover) {
+    &:hover::before {
+      scale: 1 1;
     }
   }
 }
@@ -168,5 +296,15 @@
 @media print {
   html {
     color-scheme: light;
+  }
+  nav,
+  canvas {
+    display: none;
+  }
+  /* Paper never scrolls or waits, so everything is printed at its end state. */
+  *,
+  ::before {
+    /* biome-ignore lint/complexity/noImportantStyles: must win over every animation */
+    animation: none !important;
   }
 }

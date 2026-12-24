@@ -43,7 +43,7 @@ export const news: { id: string; date: string; text: ReactNode }[] = [
       <>
         Our paper on{' '}
         <A href="#compression">compressing document understanding models</A> was
-        accepted to MLCI 2026.
+        accepted to MLCI&nbsp;2026.
       </>
     ),
   },
@@ -53,7 +53,7 @@ export const news: { id: string; date: string; text: ReactNode }[] = [
     text: (
       <>
         Our paper on <A href="#allocation">data allocation in edge computing</A>{' '}
-        was accepted to IEEE SoutheastCon 2026.
+        was accepted to IEEE SoutheastCon&nbsp;2026.
       </>
     ),
   },

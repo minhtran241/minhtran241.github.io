@@ -7,6 +7,10 @@ const reach = 150;
 /** Milliseconds without a pointer before the grid comes to rest. */
 const rest = 5000;
 
+/** How fast a tap spreads, in pixels per second, and how wide its front is. */
+const speed = 620;
+const front = 70;
+
 type Point = {
   homeX: number;
   homeY: number;
@@ -28,6 +32,7 @@ export function Lattice({ className }: { className?: string }) {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     const pointer = { x: -9999, y: -9999 };
     let points: Point[] = [];
+    let waves: { x: number; y: number; start: number }[] = [];
     let columns = 0;
     let width = 0;
     let height = 0;
@@ -61,12 +66,25 @@ export function Lattice({ className }: { className?: string }) {
 
     const draw = (time: number) => {
       context.clearRect(0, 0, width, height);
+      const now = performance.now();
+      const far = Math.hypot(width, height) + front;
+      waves = waves.filter((w) => ((now - w.start) / 1000) * speed < far);
 
       for (const p of points) {
         const dx = p.x - pointer.x;
         const dy = p.y - pointer.y;
         const distance = Math.hypot(dx, dy) || 1;
         const push = distance < reach ? (1 - distance / reach) * 2.6 : 0;
+        for (const wave of waves) {
+          const wx = p.homeX - wave.x;
+          const wy = p.homeY - wave.y;
+          const away = Math.hypot(wx, wy) || 1;
+          const edge = Math.abs(away - ((now - wave.start) / 1000) * speed);
+          if (edge > front) continue;
+          const kick = (1 - edge / front) * 1.9;
+          p.vx += (wx / away) * kick;
+          p.vy += (wy / away) * kick;
+        }
         p.vx = (p.vx + (dx / distance) * push + (p.homeX - p.x) * 0.045) * 0.86;
         p.vy = (p.vy + (dy / distance) * push + (p.homeY - p.y) * 0.045) * 0.86;
         p.x += p.vx;
@@ -145,6 +163,19 @@ export function Lattice({ className }: { className?: string }) {
       if (visible) wake();
     };
 
+    // A click or tap anywhere on the band sends a wave through the grid.
+    const band = canvas.closest('header, footer');
+    const tap = (event: Event) => {
+      if (still.matches || !(event instanceof PointerEvent)) return;
+      const box = canvas.getBoundingClientRect();
+      waves.push({
+        x: event.clientX - box.left,
+        y: event.clientY - box.top,
+        start: performance.now(),
+      });
+      wake();
+    };
+
     const leave = () => {
       pointer.x = -9999;
     };
@@ -161,6 +192,7 @@ export function Lattice({ className }: { className?: string }) {
     resized.observe(canvas);
     still.addEventListener('change', update);
     window.addEventListener('pointermove', move, { passive: true });
+    band?.addEventListener('pointerdown', tap, { passive: true });
     document.documentElement.addEventListener('pointerleave', leave);
 
     return () => {
@@ -169,6 +201,7 @@ export function Lattice({ className }: { className?: string }) {
       resized.disconnect();
       still.removeEventListener('change', update);
       window.removeEventListener('pointermove', move);
+      band?.removeEventListener('pointerdown', tap);
       document.documentElement.removeEventListener('pointerleave', leave);
     };
   }, []);

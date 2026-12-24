@@ -1,7 +1,7 @@
-# minhtran-site
+# minhtran241.github.io
 
 Personal site of Minh Tran: research, experience and honors on one page.
-Live at [minhtq.vercel.app](https://minhtq.vercel.app).
+Live at [minhtran241.github.io](https://minhtran241.github.io).
 
 Built with Next.js, React, Tailwind CSS and TypeScript. Every page is static.
 
@@ -24,10 +24,12 @@ The CV is a separate file. Replace `public/minh-tran-cv.pdf` to update it.
 | Command             | What it does                               |
 | ------------------- | ------------------------------------------ |
 | `bun run dev`       | Start the dev server                       |
-| `bun run build`     | Build for production                       |
+| `bun run build`     | Build the site into `out`                  |
+| `bun run start`     | Serve the finished build                   |
 | `bun run typecheck` | Check types                                |
 | `bun run format`    | Lint and format with Biome                 |
 | `bun run test`      | Test the production build in real browsers |
 | `bun run unused`    | Find unused files, exports and packages    |
 
-Every push runs all of these on GitHub Actions.
+Every push runs all of these on GitHub Actions. When they pass on `main`, the
+same workflow publishes the site to GitHub Pages.

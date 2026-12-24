@@ -33,7 +33,7 @@ export function Publication({ paper }: { paper: Data }) {
   return (
     <li
       id={paper.id}
-      className="landed grid scroll-mt-24 grid-cols-[minmax(0,1fr)] gap-x-4 border-t border-rule py-5 sm:grid-cols-[6rem_minmax(0,1fr)]"
+      className="landed row grid scroll-mt-24 grid-cols-[minmax(0,1fr)] gap-x-4 border-t border-rule py-5 sm:grid-cols-[6rem_minmax(0,1fr)]"
     >
       <p className="text-soft tabular-nums">{paper.date}</p>
       <div>
@@ -48,9 +48,11 @@ export function Publication({ paper }: { paper: Data }) {
           <Authors names={paper.authors} />
         </p>
         {paper.finding && (
-          <p className="mt-1.5 max-w-[66ch]">{paper.finding}</p>
+          <p className="mt-1.5 max-w-[66ch] [&_strong]:font-semibold">
+            {paper.finding}
+          </p>
         )}
-        <div className="mt-1.5 flex flex-wrap items-baseline gap-x-5 gap-y-2 text-soft">
+        <div className="mt-1.5 flex flex-wrap items-baseline gap-x-4 gap-y-2 sm:gap-x-5 text-soft">
           <p>
             {paper.venueHref ? (
               <A href={paper.venueHref}>{paper.venue}</A>

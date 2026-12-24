@@ -18,7 +18,7 @@ export function Section({
     >
       <h2
         id={`${id}-title`}
-        className="narrow self-start text-[1.875rem] leading-tight font-bold md:sticky md:top-8"
+        className="narrow self-start text-[1.875rem] leading-tight font-bold md:sticky md:top-20"
       >
         {title}
       </h2>
@@ -43,7 +43,7 @@ export function Entry({
   children?: ReactNode;
 }) {
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)] gap-x-10 border-t border-rule py-5 sm:grid-cols-[minmax(0,1fr)_auto]">
+    <li className="row grid grid-cols-[minmax(0,1fr)] gap-x-10 border-t border-rule py-5 sm:grid-cols-[minmax(0,1fr)_auto]">
       <div>
         <h3 className="text-lg leading-snug font-semibold">
           {href ? <A href={href}>{title}</A> : title}

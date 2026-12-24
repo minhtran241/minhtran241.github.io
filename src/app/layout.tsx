@@ -1,9 +1,7 @@
-import { Analytics } from '@vercel/analytics/next';
-import { SpeedInsights } from '@vercel/speed-insights/next';
 import type { Metadata, Viewport } from 'next';
 import { Archivo } from 'next/font/google';
 import type { ReactNode } from 'react';
-import { site } from '@/content/site';
+import { claim, ogSize, site } from '@/content/site';
 import './globals.css';
 
 const font = Archivo({
@@ -25,7 +23,9 @@ export const metadata: Metadata = {
     title: site.title,
     description: site.description,
     siteName: site.name,
+    images: { url: '/og.png', ...ogSize, alt: `${site.name}: ${claim}` },
   },
+  icons: { icon: '/icon.svg', apple: '/apple-touch-icon.png' },
   twitter: { card: 'summary_large_image' },
 };
 
@@ -36,11 +36,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={font.variable} data-scroll-behavior="smooth">
-      <body>
-        {children}
-        <Analytics />
-        <SpeedInsights />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

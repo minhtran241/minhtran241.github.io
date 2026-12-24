@@ -1,13 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-test.beforeEach(async ({ page }) => {
-  // Vercel serves these scripts only on its own platform.
-  await page.route('**/_vercel/**', (route) =>
-    route.fulfill({ contentType: 'text/javascript', body: '' }),
-  );
-});
-
 test('loads without console errors', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -78,16 +71,90 @@ test('a citation opens', async ({ page }) => {
   await expect(paper.getByRole('button')).toHaveText('Copy BibTeX');
 });
 
-test('search engines and old addresses are served', async ({ request }) => {
-  const cv = await request.get('/minh-tran-cv.pdf');
-  expect(cv.headers()['content-type']).toBe('application/pdf');
-  expect(cv.headers()['x-robots-tag']).toBe('noindex');
-  for (const path of ['/robots.txt', '/sitemap.xml', '/opengraph-image']) {
+test('search engines and shared links get real files', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/');
+  const image = page.locator('meta[property="og:image"]');
+  const canonical = page.locator('link[rel="canonical"]');
+  const icon = page.locator('link[rel="icon"]');
+  const files = {
+    [(await icon.getAttribute('href')) ?? '']: 'image/svg+xml',
+    '/robots.txt': 'text/plain',
+    '/sitemap.xml': 'application/xml',
+    '/apple-touch-icon.png': 'image/png',
+    '/minh-tran-cv.pdf': 'application/pdf',
+    [new URL((await image.getAttribute('content')) ?? '').pathname]:
+      'image/png',
+  };
+  for (const [path, type] of Object.entries(files)) {
     const response = await request.get(path);
     expect(response.ok(), path).toBe(true);
-    expect(response.headers()['content-type'], path).not.toContain('html');
+    expect(response.headers()['content-type'], path).toContain(type);
   }
-  const old = await request.get('/blogs/anything', { maxRedirects: 0 });
-  expect(old.status()).toBe(308);
+  const robots = await (await request.get('/robots.txt')).text();
+  expect(robots).toContain('Disallow: /minh-tran-cv.pdf');
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  const home = new URL((await canonical.getAttribute('href')) ?? '').href;
+  expect(sitemap).toContain(`<loc>${home}</loc>`);
   expect((await request.get('/missing')).status()).toBe(404);
+});
+
+test('the menu stays in view and marks each section', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const height of [800, 1600]) {
+    await page.setViewportSize({ width: 1280, height });
+    await page.goto('/');
+    for (const link of await page.locator('nav a').all()) {
+      await link.click();
+      await expect(link).toHaveAttribute('aria-current', 'location');
+      await expect(link).toBeInViewport();
+    }
+  }
+});
+
+test('the menu never covers the focused link', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const covered = await page.evaluate(async () => {
+    const menu = document.querySelector('nav')?.offsetHeight ?? 0;
+    const names: (string | null)[] = [];
+    for (const element of document.querySelectorAll<HTMLElement>(
+      'main a, main summary',
+    )) {
+      if (!element.checkVisibility()) continue;
+      window.scrollTo(0, document.body.scrollHeight);
+      element.focus();
+      // Safari scrolls to a focused element a little later.
+      await new Promise((resolve) => setTimeout(resolve, 40));
+      if (element.getBoundingClientRect().top < menu) {
+        names.push(element.textContent);
+      }
+    }
+    return names;
+  });
+  expect(covered).toEqual([]);
+});
+
+test('one command example is open at a time', async ({ page }) => {
+  await page.goto('/');
+  const examples = page.locator('figure details[name]');
+  await examples.nth(2).locator('summary').click();
+  await expect(examples.nth(2).locator('li').first()).toBeVisible();
+  await expect(examples.nth(0)).not.toHaveAttribute('open');
+});
+
+test('an example plays again each time it opens', async ({ page }) => {
+  await page.goto('/');
+  const first = page.locator('figure details[name]').first();
+  const second = page.locator('figure details[name]').nth(1);
+  await second.locator('summary').click();
+  await first.locator('summary').click();
+  const step = first.locator('li').last();
+  expect(await step.evaluate((element) => element.getAnimations().length)).toBe(
+    1,
+  );
+  await expect(first.locator('summary')).toContainText('Refused');
+  await expect(second.locator('li').first()).toBeHidden();
 });

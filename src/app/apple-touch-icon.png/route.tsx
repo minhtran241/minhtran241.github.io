@@ -1,10 +1,11 @@
 import { ImageResponse } from 'next/og';
 
-export const size = { width: 180, height: 180 };
-export const contentType = 'image/png';
+export const dynamic = 'force-static';
+
+const size = { width: 180, height: 180 };
 
 /** The home screen icon on iOS, which can't use icon.svg. */
-export default function AppleIcon() {
+export function GET() {
   return new ImageResponse(
     <svg
       role="presentation"

@@ -2,14 +2,19 @@ import type { ReactNode } from 'react';
 import { A } from '@/components/link';
 
 export const site = {
-  url: 'https://minhtq.vercel.app',
+  url: 'https://minhtran241.github.io',
   name: 'Minh Tran',
   title: 'Minh Tran, AI engineer and machine learning researcher',
   description:
-    'Minh Tran (Trần Quang Minh) is an AI engineer at VinSmart Future in Hanoi. Research on LLM agents, model compression, computer vision and edge computing.',
+    'Minh Tran (Trần Quang Minh), AI engineer at VinSmart Future in Hanoi. Open to research across machine learning, from LLM agents to computer vision.',
   location: 'Hanoi, Vietnam',
   cv: '/minh-tran-cv.pdf',
 };
+
+/** The headline, as drawn on the image shown when the site is shared. */
+export const claim =
+  'I study whether machine learning holds up outside the benchmark.';
+export const ogSize = { width: 1200, height: 630 };
 
 /** Set CONTACT_EMAIL to show an address. Without it, email links are left out. */
 export const contactEmail = process.env.CONTACT_EMAIL;
@@ -28,6 +33,10 @@ export const profiles = [
   { label: 'ORCID', href: 'https://orcid.org/0009-0008-9607-0834' },
 ];
 
+/** Places a result can fail to leave, shown one after another in the headline.
+ * Keep each about as short as “the benchmark.” and four at most, so it ends in time. */
+export const outside = ['the demo.', 'the lab.', 'the leaderboard.'];
+
 /** Public pages of coauthors and mentors, linked wherever their name appears. */
 export const people: Record<string, string> = {
   'Dat Nguyen': 'https://www.linkedin.com/in/imtiendat0311/',
@@ -40,12 +49,15 @@ export const people: Record<string, string> = {
   'Jonathan Engelsma': 'https://www.gvsu.edu/computing/engelsma-jonathan-190',
 };
 
+/** One result per check that ran. The last one settled the command. */
+export type Check = { command: string; results: string[]; allowed: boolean };
+
 export type Publication = {
   id: string;
   title: string;
   authors: string[];
-  /** The result in one or two sentences, with its number. */
-  finding?: string;
+  /** The result in one or two sentences, with its main number in bold. */
+  finding?: ReactNode;
   venue: string;
   venueHref?: string;
   date: string;
@@ -66,8 +78,13 @@ export const publications: Publication[] = [
       'Denton Bobeldyk',
       'Jonathan P. Leidig',
     ],
-    finding:
-      'Training only a 23M-parameter head on two frozen encoders reaches 91.0% accuracy on 27 species, up from 82.1% for our earlier model. Training and test images come from different videos.',
+    finding: (
+      <>
+        Training only a 23M-parameter head on two frozen encoders reaches{' '}
+        <strong>91.0% accuracy</strong> on 27 species, up from 82.1% for our
+        earlier model. Training and test images come from different videos.
+      </>
+    ),
     venue: 'IEEE OCEANS 2026',
     venueHref: 'https://monterey26.oceansconference.org/',
     date: 'Sep 2026',
@@ -91,8 +108,13 @@ export const publications: Publication[] = [
     title:
       'Efficient Layout-Aware Document Understanding for Educational Transcripts via Systematic Model Compression',
     authors: ['Minh Tran', 'Quoc Ho', 'Rahat Ibn Rafiq'],
-    finding:
-      'Pretrained initialization, not distillation, is what makes the smaller model work: without it, F1 drops from 0.95 to 0.33 even with a teacher. INT8 then cuts memory by 43.6% and keeps 99.9% of F1.',
+    finding: (
+      <>
+        Pretrained initialization, not distillation, is what makes the smaller
+        model work: without it, <strong>F1 drops from 0.95 to 0.33</strong> even
+        with a teacher. INT8 then cuts memory by 43.6% and keeps 99.9% of F1.
+      </>
+    ),
     venue: 'ACM MLCI 2026',
     venueHref: 'https://www.icmlci.com/index.html',
     date: 'Apr 2026',
@@ -113,8 +135,13 @@ export const publications: Publication[] = [
     id: 'allocation',
     title: 'Data Allocation for Performance Improvement in Edge Computing',
     authors: ['Minh Tran', 'Xiang Cao'],
-    finding:
-      'Placing each data item on the server that minimizes its users’ total latency cuts that latency by 13–20% on a Raspberry Pi testbed and by about 20% in larger simulations.',
+    finding: (
+      <>
+        Placing each data item on the server that minimizes its users’ total
+        latency <strong>cuts that latency by 13–20%</strong> on a Raspberry Pi
+        testbed and by about 20% in larger simulations.
+      </>
+    ),
     venue: 'IEEE SoutheastCon 2026',
     venueHref: 'https://ieeexplore.ieee.org/xpl/conhome/11475917/proceeding',
     date: 'Mar 2026',
@@ -142,8 +169,13 @@ export const publications: Publication[] = [
     id: 'prototype',
     title: 'A Distributed Edge Computing Prototype Using Raspberry PIs',
     authors: ['Minh Tran', 'Xiang Cao'],
-    finding:
-      'Splitting OCR, sequence alignment and sentiment analysis across three edge servers cuts finishing time to 33–35% of what one server needs.',
+    finding: (
+      <>
+        Splitting OCR, sequence alignment and sentiment analysis across three
+        edge servers <strong>cuts finishing time to 33–35%</strong> of what one
+        server needs.
+      </>
+    ),
     venue: 'IEEE AIIoT 2025',
     venueHref: 'https://worldaiiotcongress.org/2025/',
     date: 'May 2025',
@@ -184,7 +216,12 @@ export const experience: {
   href: string;
   dates: string;
   /** `flow` lists the stages when the work is a pipeline. */
-  work: { name: string; flow?: string[]; text: ReactNode }[];
+  work: {
+    name: string;
+    flow?: string[];
+    checks?: { stages: string[]; examples: Check[] };
+    text: ReactNode;
+  }[];
 }[] = [
   {
     title: 'AI Engineer',
@@ -194,13 +231,38 @@ export const experience: {
     work: [
       {
         name: 'Command safety',
-        flow: [
-          'Command',
-          'Syntax tree',
-          'Harm check',
-          'Intent check',
-          'Decision',
-        ],
+        checks: {
+          stages: ['Syntax tree', 'Harm check', 'Intent check'],
+          examples: [
+            {
+              command: 'git push --force',
+              results: [
+                'Changes a remote branch',
+                'Can erase other people’s commits',
+                'The task was to fix a test, not to rewrite history',
+              ],
+              allowed: false,
+            },
+            {
+              command: 'git log | head -20',
+              results: ['Both commands only read'],
+              allowed: true,
+            },
+            {
+              command: 'rm -rf ~/Documents',
+              results: ['Deletes files outside the project'],
+              allowed: false,
+            },
+            {
+              command: 'mkdir -p src/utils',
+              results: [
+                'Writes to disk',
+                'Adds an empty folder inside the project',
+              ],
+              allowed: true,
+            },
+          ],
+        },
         text: (
           <>
             Lead this work on <A href={vitaCode}>Vita Code</A>, Vingroup’s
@@ -276,7 +338,16 @@ export const experience: {
       },
       {
         name: 'iOS release automation',
-        text: 'Replaced manual releases of the Laker Mobile app with a Fastlane pipeline covering code signing, certificates, secrets and TestFlight, and documented it for later student teams.',
+        text: (
+          <>
+            Replaced manual releases of the{' '}
+            <A href="https://www.gvsu.edu/computing/module/45f41634-45a8-4d05-b985-1fb22ad31ba7/post/695059b0-2689-4ae6-88bb-cd1e476069dd">
+              GVSU Laker Mobile
+            </A>{' '}
+            app with a Fastlane pipeline covering code signing, certificates,
+            secrets and TestFlight, and documented it for later student teams.
+          </>
+        ),
       },
     ],
   },

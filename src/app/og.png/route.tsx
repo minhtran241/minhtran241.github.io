@@ -1,15 +1,17 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
-import { site } from '@/content/site';
+import { claim, site, ogSize as size } from '@/content/site';
 
-export const size = { width: 1200, height: 630 };
-export const contentType = 'image/png';
+/** Drawn once at build time. The folder name gives the file its extension. */
+export const dynamic = 'force-static';
 
-const claim =
-  'I study whether machine learning holds up outside the benchmark.';
 const address = new URL(site.url).host;
-export const alt = `${site.name}: ${claim}`;
+
+const photo = await readFile(
+  join(process.cwd(), 'src/content/portrait.jpg'),
+  'base64',
+);
 
 async function get(url: string) {
   const response = await fetch(url);
@@ -40,11 +42,8 @@ const dots = Array.from({ length: 11 * 15 }, (_, i) => {
   };
 });
 
-export default async function OpengraphImage() {
-  const [font, photo] = await Promise.all([
-    archivo(claim + site.name + address),
-    readFile(join(process.cwd(), 'src/content/portrait.jpg'), 'base64'),
-  ]);
+export async function GET() {
+  const font = await archivo(claim + site.name + address);
   return new ImageResponse(
     <div
       style={{

@@ -16,7 +16,7 @@
       "statusCode": 301
     },
     {
-      "source": "/((?!google1cdd4af9328bd04d).*)",
+      "source": "/((?!google1cdd4af9328bd04d|robots.txt).*)",
       "destination": "https://minhtran241.github.io/",
       "statusCode": 301
     }

@@ -8,17 +8,17 @@
     {
       "source": "/(minh-tran-cv.pdf|home/MinhTResume.pdf)",
       "destination": "https://minhtran241.github.io/minh-tran-cv.pdf",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/projects",
       "destination": "https://minhtran241.github.io/#projects",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/((?!google1cdd4af9328bd04d).*)",
       "destination": "https://minhtran241.github.io/",
-      "permanent": true
+      "statusCode": 301
     }
   ]
 }

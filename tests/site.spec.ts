@@ -64,6 +64,8 @@ test('news opens, and its links land on the paper', async ({ page }) => {
 });
 
 test('a citation opens', async ({ page }) => {
+  // The row slides in after a jump, and could slip from under a fast click.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const paper = page.locator('#compression');
   await paper.getByText('Cite', { exact: true }).click();

@@ -31,14 +31,12 @@ export function Section({
 
 export function Entry({
   title,
-  href,
   org,
   orgHref,
   date,
   children,
 }: {
   title: string;
-  href?: string;
   org?: string;
   orgHref?: string;
   date: string;
@@ -47,9 +45,7 @@ export function Entry({
   return (
     <li className="row reveal grid grid-cols-[minmax(0,1fr)] gap-x-10 border-t border-rule py-5 sm:grid-cols-[minmax(0,1fr)_auto]">
       <div>
-        <h3 className="text-lg leading-snug font-semibold">
-          {href ? <A href={href}>{title}</A> : title}
-        </h3>
+        <h3 className="text-lg leading-snug font-semibold">{title}</h3>
         {org && (
           <p className="text-soft">
             {orgHref ? <A href={orgHref}>{org}</A> : org}

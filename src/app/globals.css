@@ -299,6 +299,21 @@
   }
 }
 
+/* The frame keeps pictures of any color together. Pointing at the row leans in. */
+@utility picture {
+  overflow: clip;
+  border: 1px solid var(--color-rule);
+  & img {
+    width: 100%;
+    transition: scale 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (hover: hover) {
+    li:hover > * > & img {
+      scale: 1.06;
+    }
+  }
+}
+
 /* A signal passes through a pipeline: each stage lights up, then its arrow
    draws itself toward the next one. */
 @utility lit {

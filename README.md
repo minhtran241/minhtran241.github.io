@@ -11,6 +11,10 @@ All text lives in [`src/content/site.tsx`](src/content/site.tsx), so a new paper
 is one new entry there. News items are in
 [`src/content/news.tsx`](src/content/news.tsx).
 
+Papers and projects can have a small picture. Put it in
+[`src/content/images`](src/content/images), about 480×300 pixels, and set
+`image` on the entry. Without one, the text uses the full row.
+
 The CV is a separate file. Replace `public/minh-tran-cv.pdf` to update it.
 
 ## Environment

@@ -196,3 +196,24 @@ test('a menu link lands with its title fully shown under the menu', async ({
     await expect.poll(shift).toBe(true);
   }
 });
+
+test('pictures load, stay small and leave the title readable', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const pictures = page.locator('.picture');
+  expect(await pictures.count()).toBeGreaterThan(0);
+  for (const picture of await pictures.all()) {
+    await picture.scrollIntoViewIfNeeded();
+    const image = picture.locator('img');
+    await expect
+      .poll(() => image.evaluate((e: HTMLImageElement) => e.naturalWidth))
+      .toBeGreaterThan(0);
+    const [box, title] = await Promise.all([
+      picture.boundingBox(),
+      picture.locator('xpath=ancestor::li//h3').boundingBox(),
+    ]);
+    expect(box?.width).toBeLessThanOrEqual(160);
+    expect(title?.width).toBeGreaterThan(150);
+  }
+});

@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import { type Publication as Data, people, site } from '@/content/site';
 import { CopyButton } from './copy-button';
 import { A } from './link';
+import { Work } from './work';
 
 const limit = 10;
 
@@ -28,59 +29,51 @@ function Authors({ names }: { names: string[] }) {
   );
 }
 
-/** The scroll margin leaves room for the slide of the row itself. */
 export function Publication({ paper }: { paper: Data }) {
   return (
-    <li
+    <Work
       id={paper.id}
-      className="landed row reveal grid scroll-mt-16 grid-cols-[minmax(0,1fr)] gap-x-4 border-t border-rule py-5 sm:grid-cols-[6rem_minmax(0,1fr)]"
+      title={paper.title}
+      href={paper.links[0]?.href}
+      date={paper.date}
+      image={paper.image}
     >
-      <p className="text-soft tabular-nums">{paper.date}</p>
-      <div>
-        <h3 className="text-lg leading-snug font-semibold">
-          {paper.links[0] ? (
-            <A href={paper.links[0].href}>{paper.title}</A>
-          ) : (
-            paper.title
-          )}
-        </h3>
-        <p className="mt-1 text-soft">
-          <Authors names={paper.authors} />
+      <p className="mt-1 text-soft">
+        <Authors names={paper.authors} />
+      </p>
+      {paper.finding && (
+        <p className="mt-1.5 max-w-[66ch] [&_strong]:font-semibold">
+          {paper.finding}
         </p>
-        {paper.finding && (
-          <p className="mt-1.5 max-w-[66ch] [&_strong]:font-semibold">
-            {paper.finding}
+      )}
+      <div className="mt-1.5 flex flex-wrap items-baseline gap-x-4 gap-y-2 sm:gap-x-5 text-soft">
+        <p>
+          {paper.venueHref ? (
+            <A href={paper.venueHref}>{paper.venue}</A>
+          ) : (
+            paper.venue
+          )}
+        </p>
+        {paper.links.map((link) => (
+          <p key={link.href} className="font-medium text-ink">
+            <A href={link.href} aria-label={`${link.label}: ${paper.title}`}>
+              {link.label}
+            </A>
           </p>
-        )}
-        <div className="mt-1.5 flex flex-wrap items-baseline gap-x-4 gap-y-2 sm:gap-x-5 text-soft">
-          <p>
-            {paper.venueHref ? (
-              <A href={paper.venueHref}>{paper.venue}</A>
-            ) : (
-              paper.venue
-            )}
-          </p>
-          {paper.links.map((link) => (
-            <p key={link.href} className="font-medium text-ink">
-              <A href={link.href} aria-label={`${link.label}: ${paper.title}`}>
-                {link.label}
-              </A>
-            </p>
-          ))}
-          <details className="min-w-0 text-ink open:w-full">
-            <summary
-              className="w-fit cursor-pointer list-none font-medium [&::-webkit-details-marker]:hidden"
-              aria-label={`Cite: ${paper.title}`}
-            >
-              <span className="link">Cite</span>
-            </summary>
-            <pre className="mt-2 overflow-x-auto border border-rule p-4 text-sm leading-relaxed">
-              {paper.bibtex}
-            </pre>
-            <CopyButton text={paper.bibtex} />
-          </details>
-        </div>
+        ))}
+        <details className="min-w-0 text-ink open:w-full">
+          <summary
+            className="w-fit cursor-pointer list-none font-medium [&::-webkit-details-marker]:hidden"
+            aria-label={`Cite: ${paper.title}`}
+          >
+            <span className="link">Cite</span>
+          </summary>
+          <pre className="mt-2 overflow-x-auto border border-rule p-4 text-sm leading-relaxed">
+            {paper.bibtex}
+          </pre>
+          <CopyButton text={paper.bibtex} />
+        </details>
       </div>
-    </li>
+    </Work>
   );
 }

@@ -9,6 +9,7 @@ import { News } from '@/components/news';
 import { Publication } from '@/components/publication';
 import { Rolling } from '@/components/rolling';
 import { Entry, Section } from '@/components/section';
+import { Work } from '@/components/work';
 import portrait from '@/content/portrait.jpg';
 import {
   contactEmail,
@@ -234,9 +235,9 @@ export default function Home() {
             limit={5}
             noun="projects"
             items={projects.map((p) => (
-              <Entry key={p.href} title={p.title} href={p.href} date={p.date}>
-                <p className="max-w-[66ch]">{p.detail}</p>
-              </Entry>
+              <Work key={p.href} {...p}>
+                <p className="mt-1 max-w-[66ch]">{p.detail}</p>
+              </Work>
             ))}
           />
         </Section>

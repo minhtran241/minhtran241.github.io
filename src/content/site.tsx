@@ -1,5 +1,14 @@
+import type { StaticImageData } from 'next/image';
 import type { ReactNode } from 'react';
 import { A } from '@/components/link';
+import allocation from './images/allocation.svg';
+import compression from './images/compression.svg';
+import coral from './images/coral.svg';
+import isats from './images/isats.webp';
+import mindmeter from './images/mindmeter.webp';
+import pama from './images/pama.webp';
+import prototype from './images/prototype.svg';
+import thienKhoi from './images/thien-khoi.webp';
 
 export const site = {
   url: 'https://minhtran241.github.io',
@@ -58,6 +67,8 @@ export type Publication = {
   authors: string[];
   /** The result in one or two sentences, with its main number in bold. */
   finding?: ReactNode;
+  /** A small 16:10 picture of the idea or the result. */
+  image?: StaticImageData;
   venue: string;
   venueHref?: string;
   date: string;
@@ -70,6 +81,7 @@ export type Publication = {
 export const publications: Publication[] = [
   {
     id: 'coral',
+    image: coral,
     title:
       'Robust In-Situ Coral Image Classification with a DINOv3 Hybrid Vision Architecture',
     authors: [
@@ -105,6 +117,7 @@ export const publications: Publication[] = [
   },
   {
     id: 'compression',
+    image: compression,
     title:
       'Efficient Layout-Aware Document Understanding for Educational Transcripts via Systematic Model Compression',
     authors: ['Minh Tran', 'Quoc Ho', 'Rahat Ibn Rafiq'],
@@ -133,13 +146,14 @@ export const publications: Publication[] = [
   },
   {
     id: 'allocation',
+    image: allocation,
     title: 'Data Allocation for Performance Improvement in Edge Computing',
     authors: ['Minh Tran', 'Xiang Cao'],
     finding: (
       <>
         Placing each data item on the server that minimizes its users’ total
-        latency <strong>cuts that latency by 13–20%</strong> on a Raspberry Pi
-        testbed and by about 20% in larger simulations.
+        latency <strong>cuts that latency by 13–&#8288;20%</strong> on a
+        Raspberry Pi testbed and by about 20% in larger simulations.
       </>
     ),
     venue: 'IEEE SoutheastCon 2026',
@@ -167,13 +181,14 @@ export const publications: Publication[] = [
   },
   {
     id: 'prototype',
+    image: prototype,
     title: 'A Distributed Edge Computing Prototype Using Raspberry PIs',
     authors: ['Minh Tran', 'Xiang Cao'],
     finding: (
       <>
         Splitting OCR, sequence alignment and sentiment analysis across three
-        edge servers <strong>cuts finishing time to 33–35%</strong> of what one
-        server needs.
+        edge servers <strong>cuts finishing time to 33–&#8288;35%</strong> of
+        what one server needs.
       </>
     ),
     venue: 'IEEE AIIoT 2025',
@@ -400,9 +415,16 @@ export const honors = [
   },
 ];
 
-export const projects = [
+export const projects: {
+  title: string;
+  image?: StaticImageData;
+  href: string;
+  detail: ReactNode;
+  date: string;
+}[] = [
   {
     title: 'MindMeter AI',
+    image: mindmeter,
     href: 'https://mindmeter.ai',
     detail:
       'Spoken exams run by an LLM agent. It asks questions from the instructor’s rubric, transcribes the spoken answers and scores them against that rubric. I built the FastAPI backend and the agent.',
@@ -410,6 +432,7 @@ export const projects = [
   },
   {
     title: 'ISATS carbon credit verification',
+    image: isats,
     href: 'https://tinchicarbon.com/',
     detail:
       'Technical lead for a platform that calculates and verifies greenhouse gas emissions using IPCC AR6 methods.',
@@ -417,6 +440,7 @@ export const projects = [
   },
   {
     title: 'Thien Khoi real estate data',
+    image: thienKhoi,
     href: 'https://thienkhoi.com/',
     detail:
       'Database tuning and reporting for more than 10,000 agents across Vietnam, plus a listings API for partners.',
@@ -424,6 +448,7 @@ export const projects = [
   },
   {
     title: 'Pama Media website',
+    image: pama,
     href: 'https://pama.com.vn',
     detail: 'Multilingual marketing site on Next.js, Strapi and GraphQL.',
     date: '2023',

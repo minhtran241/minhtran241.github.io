@@ -139,12 +139,16 @@ test('the menu never covers the focused link', async ({ page }) => {
     )) {
       if (!element.checkVisibility()) continue;
       window.scrollTo(0, document.body.scrollHeight);
-      element.focus();
-      // Safari scrolls to a focused element a little later.
-      await new Promise((resolve) => setTimeout(resolve, 40));
-      if (element.getBoundingClientRect().top < menu) {
-        names.push(element.textContent);
+      const covered = () => element.getBoundingClientRect().top < menu;
+      // Safari scrolls to a focused element a little later, and now and then
+      // drops that scroll right after another one. Focusing again does not move
+      // an element that is on screen, so one under the menu still counts.
+      for (let tries = 0; tries < 5 && covered(); tries++) {
+        element.blur();
+        element.focus();
+        await new Promise((resolve) => setTimeout(resolve, 40));
       }
+      if (covered()) names.push(element.textContent);
     }
     return names;
   });

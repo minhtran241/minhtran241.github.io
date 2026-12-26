@@ -12,6 +12,7 @@ import { Rolling } from '@/components/rolling';
 import { Entry, Section } from '@/components/section';
 import { Work } from '@/components/work';
 import portrait from '@/content/portrait.jpg';
+import portraitSmall from '@/content/portrait-small.webp';
 import {
   contactEmail,
   contactHref,
@@ -54,6 +55,7 @@ const person = {
   name: site.name,
   alternateName: 'Trần Quang Minh',
   url: site.url,
+  // Search engines get the large one. The page shows a copy cut to its size.
   image: new URL(portrait.src, site.url).href,
   description: site.description,
   jobTitle: 'AI Engineer',
@@ -108,7 +110,7 @@ export default function Home() {
         <div className="gutter">
           <p className="flex items-center gap-3.5 text-xl font-bold">
             <Image
-              src={portrait}
+              src={portraitSmall}
               alt={`Portrait of ${site.name}`}
               preload
               sizes="6rem"
